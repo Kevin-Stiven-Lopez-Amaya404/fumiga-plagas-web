@@ -29,3 +29,11 @@ describe('hoursLeft (RN-OPS-13)', () => {
     expect(hoursLeft(alert('2026-11-29T09:00:00Z'), now)).toBe(-3)
   })
 })
+
+describe('inspectionSummary con brecha (RN-OPS-08)', () => {
+  it('agrega la brecha estructural al resumen', async () => {
+    const { inspectionSummary } = await import('./orders')
+    expect(inspectionSummary('TP', { cockroaches: 2, structuralBreach: true })).toBe('2 capturas · brecha estructural')
+    expect(inspectionSummary('TP', { cockroaches: 2, structuralBreach: false })).toBe('2 capturas')
+  })
+})

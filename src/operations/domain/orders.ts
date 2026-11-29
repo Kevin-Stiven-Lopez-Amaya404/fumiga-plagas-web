@@ -77,7 +77,13 @@ export function addDays(isoDate: string, days: number): string {
 }
 
 /** Resumen legible del resultado de una inspeccion segun el tipo de estacion (RN-OPS-05). */
+/** Resumen de la inspeccion; agrega la brecha estructural si el tecnico la marco (RN-OPS-08). */
 export function inspectionSummary(type: 'EC' | 'UV' | 'TP', data: Record<string, number | boolean | string>): string {
+  const base = baseSummary(type, data)
+  return data.structuralBreach ? `${base} · brecha estructural` : base
+}
+
+function baseSummary(type: 'EC' | 'UV' | 'TP', data: Record<string, number | boolean | string>): string {
   if (type === 'EC') {
     const status: Record<string, string> = { GOOD: 'buena', DAMAGED: 'dañada', MISSING: 'faltante', REPLACED: 'reemplazada' }
     return [`Cebo ${data.baitConsumptionPct}%`, data.rodentCaptured ? 'roedor capturado' : null,
@@ -93,7 +99,7 @@ export function inspectionSummary(type: 'EC' | 'UV' | 'TP', data: Record<string,
 // ---------- HU-ADM-012: alertas (RN-OPS-08) ----------
 export type AlertSeverity = 'HIGH' | 'MEDIUM' | 'LOW'
 export type AlertStatus = 'OPEN' | 'SCHEDULED' | 'RESOLVED'
-export type AlertType = 'RODENT_CAPTURED' | 'HIGH_BAIT_CONSUMPTION' | 'HIGH_CAPTURES' | 'STATION_DAMAGED' | 'STATION_MISSING' | 'LAMP_FAILURE'
+export type AlertType = 'RODENT_CAPTURED' | 'STRUCTURAL_BREACH' | 'HIGH_BAIT_CONSUMPTION' | 'HIGH_CAPTURES' | 'STATION_DAMAGED' | 'STATION_MISSING' | 'LAMP_FAILURE'
   | 'STATION_NOT_INSPECTED' | 'MANUAL' | 'CUSTOMER_REQUEST'
 
 export interface Alert {
@@ -133,7 +139,7 @@ export const ALERT_STATUS: Record<AlertStatus, { label: string; chip: string }> 
 }
 
 export const ALERT_TYPE: Record<AlertType, string> = {
-  RODENT_CAPTURED: 'Roedor capturado', HIGH_BAIT_CONSUMPTION: 'Consumo alto de cebo', HIGH_CAPTURES: 'Capturas altas', STATION_DAMAGED: 'Estación dañada',
+  RODENT_CAPTURED: 'Roedor capturado', STRUCTURAL_BREACH: 'Brecha estructural', HIGH_BAIT_CONSUMPTION: 'Consumo alto de cebo', HIGH_CAPTURES: 'Capturas altas', STATION_DAMAGED: 'Estación dañada',
   STATION_MISSING: 'Estación faltante', LAMP_FAILURE: 'Lámpara UV', STATION_NOT_INSPECTED: 'Sin inspeccionar',
   MANUAL: 'Manual', CUSTOMER_REQUEST: 'Solicitud del cliente',
 }
