@@ -38,7 +38,7 @@ export function ChangePasswordPage({ gateway, fullName, onDone, onLogout }: {
       </section>
       <section className="login__panel">
         <div className="login__logo">
-          <span className="login__mark">FP</span>
+          <img className="login__mark" src="/logo.png" alt="" />
           <div><strong>Crea tu clave</strong><small>{fullName}</small></div>
         </div>
         <form onSubmit={submit} noValidate>
