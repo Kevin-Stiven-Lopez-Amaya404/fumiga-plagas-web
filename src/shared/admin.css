@@ -2,7 +2,7 @@
 .shell__side { background: #fff; border-right: 1px solid var(--outline-variant); padding: 20px 12px; display: flex; flex-direction: column; gap: 4px; }
 .shell__brand { display: flex; gap: 10px; align-items: center; padding: 0 8px 16px; }
 .shell__brand small { display: block; color: var(--on-surface-variant); font-size: 12px; }
-.shell__mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: var(--primary); color: #fff; font-weight: 700; }
+.shell__mark { width: 44px; height: 44px; object-fit: contain; background: #fff; border-radius: 8px; }
 .shell__link { display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 8px; color: var(--on-surface); text-decoration: none; border-left: 4px solid transparent; }
 .shell__link:hover { background: var(--surface); }
 .shell__link.active { background: #e6f4ea; color: var(--primary); font-weight: 600; border-left-color: var(--primary); }

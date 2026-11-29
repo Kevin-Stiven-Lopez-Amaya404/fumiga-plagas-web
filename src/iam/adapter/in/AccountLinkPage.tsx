@@ -41,7 +41,7 @@ export function AccountLinkPage({ gateway }: { gateway: AccountGateway }) {
       </section>
       <section className="login__panel">
         <div className="login__logo">
-          <span className="login__mark">FP</span>
+          <img className="login__mark" src="/logo.png" alt="" />
           <div><strong>{invite ? 'Crea tu clave' : 'Cambia tu clave'}</strong><small>{link.data?.fullName ?? 'Fumiga Plagas'}</small></div>
         </div>
 

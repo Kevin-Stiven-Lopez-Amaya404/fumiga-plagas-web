@@ -39,7 +39,7 @@ export function LoginPage({ gateway, onLogin, account }: { gateway: AuthGateway;
 
       <section className="login__panel">
         <div className="login__logo">
-          <span className="login__mark">FP</span>
+          <img className="login__mark" src="/logo.png" alt="" />
           <div>
             <strong>Fumiga Plagas</strong>
             <small>Protegemos lo que te importa</small>

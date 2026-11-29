@@ -35,11 +35,8 @@
 }
 .login__logo { display: flex; gap: 12px; align-items: center; margin-bottom: 24px; }
 .login__logo small { display: block; color: var(--on-surface-variant); font-size: 12px; }
-.login__mark {
-  display: grid; place-items: center;
-  width: 40px; height: 40px; border-radius: 8px;
-  background: var(--primary); color: #fff; font-weight: 700;
-}
+/* Logo oficial de Fumiplagas Institucionales */
+.login__mark { width: 72px; height: 72px; object-fit: contain; }
 .login__panel h2 { margin: 0; font-size: 24px; }
 .login__hint { margin: 4px 0 24px; color: var(--on-surface-variant); }
 .login form { display: flex; flex-direction: column; gap: 8px; }

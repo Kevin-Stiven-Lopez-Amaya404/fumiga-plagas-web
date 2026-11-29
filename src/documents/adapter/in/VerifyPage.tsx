@@ -20,7 +20,7 @@ export function VerifyPage({ verifier }: { verifier: PublicVerifier }) {
   return (
     <main className="verify">
       <div className="verify__card">
-        <p className="verify__brand"><span className="verify__mark">FP</span> Verificación de certificados</p>
+        <p className="verify__brand"><img className="verify__mark" src="/logo.png" alt="" /> Verificación de certificados</p>
         {loading && <p>Verificando…</p>}
         {error && (
           <div className="verify__state verify__state--bad" role="alert">
