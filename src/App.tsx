@@ -1,0 +1,70 @@
+import { useCallback, useMemo, useState } from 'react'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { CustomerDetailPage } from './customers/adapter/in/CustomerDetailPage'
+import { CustomersPage } from './customers/adapter/in/CustomersPage'
+import { NewCustomerPage } from './customers/adapter/in/NewCustomerPage'
+import { StationsPage } from './customers/adapter/in/StationsPage'
+import { httpCustomersGateway } from './customers/adapter/out/httpCustomersGateway'
+import { LoginPage } from './iam/adapter/in/LoginPage'
+import { httpAuthGateway } from './iam/adapter/out/httpAuthGateway'
+import { isExpired, type Session } from './iam/domain/session'
+import { AgendaPage } from './operations/adapter/in/AgendaPage'
+import { NewOrderPage } from './operations/adapter/in/NewOrderPage'
+import { OrderDetailPage } from './operations/adapter/in/OrderDetailPage'
+import { OrdersPage } from './operations/adapter/in/OrdersPage'
+import { ProductsPage } from './operations/adapter/in/ProductsPage'
+import { TechniciansPage } from './operations/adapter/in/TechniciansPage'
+import { httpOperationsGateway } from './operations/adapter/out/httpOperationsGateway'
+import { AdminLayout } from './shared/AdminLayout'
+import { createHttp } from './shared/http'
+
+const KEY = 'fumiga.session'
+
+function loadSession(): Session | null {
+  const raw = sessionStorage.getItem(KEY)
+  const s = raw ? (JSON.parse(raw) as Session) : null
+  return s && !isExpired(s, Date.now()) ? s : null
+}
+
+export default function App() {
+  const [session, setSession] = useState<Session | null>(loadSession)
+
+  const logout = useCallback(() => {
+    sessionStorage.removeItem(KEY)
+    setSession(null)
+  }, [])
+
+  // Composicion: un cliente HTTP con el token de la sesion y un gateway por modulo.
+  const gateways = useMemo(() => {
+    if (!session) return null
+    const http = createHttp(session.accessToken, logout)
+    return { customers: httpCustomersGateway(http), operations: httpOperationsGateway(http, session.accessToken) }
+  }, [session, logout])
+
+  function onLogin(s: Session) {
+    sessionStorage.setItem(KEY, JSON.stringify(s))
+    setSession(s)
+  }
+
+  if (!session || !gateways) return <LoginPage gateway={httpAuthGateway} onLogin={onLogin} />
+
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route element={<AdminLayout fullName={session.fullName} onLogout={logout} />}>
+          <Route path="/clientes" element={<CustomersPage gateway={gateways.customers} />} />
+          <Route path="/clientes/nuevo" element={<NewCustomerPage gateway={gateways.customers} />} />
+          <Route path="/clientes/:id" element={<CustomerDetailPage gateway={gateways.customers} />} />
+          <Route path="/sedes/:siteId/estaciones" element={<StationsPage gateway={gateways.customers} />} />
+          <Route path="/ordenes" element={<OrdersPage gateway={gateways.operations} />} />
+          <Route path="/ordenes/nueva" element={<NewOrderPage gateway={gateways.operations} customers={gateways.customers} />} />
+          <Route path="/ordenes/:id" element={<OrderDetailPage gateway={gateways.operations} />} />
+          <Route path="/agenda" element={<AgendaPage gateway={gateways.operations} />} />
+          <Route path="/tecnicos" element={<TechniciansPage gateway={gateways.operations} />} />
+          <Route path="/productos" element={<ProductsPage gateway={gateways.operations} />} />
+          <Route path="*" element={<Navigate to="/agenda" replace />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  )
+}

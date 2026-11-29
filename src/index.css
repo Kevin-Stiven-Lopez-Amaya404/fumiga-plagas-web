@@ -1,0 +1,17 @@
+/* Tokens de diseno/…/industrial_service_intelligence/DESIGN.md */
+@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=Inter:wght@600&display=swap');
+
+:root {
+  --primary: #006e25;
+  --primary-container: #28a745;
+  --surface: #f6faff;
+  --on-surface: #141d23;
+  --on-surface-variant: #3e4a3c;
+  --outline-variant: #bdcab9;
+  --error: #ba1a1a;
+  color: var(--on-surface);
+  font: 400 14px/20px 'Hanken Grotesk', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); }
