@@ -21,8 +21,8 @@ export function AdminLayout({ fullName, onLogout }: { fullName: string; onLogout
     <div className="shell">
       <aside className="shell__side">
         <div className="shell__brand">
-          <img className="shell__mark" src="/logo.png" alt="" />
-          <div><strong>Fumiga Plagas</strong><small>Portal Admin</small></div>
+          <img className="shell__mark" src="/logo.png" alt="Fumiplagas Institucionales" />
+          <small>Portal administrativo</small>
         </div>
         <nav aria-label="Menú principal">
           {MENU.map((m) =>

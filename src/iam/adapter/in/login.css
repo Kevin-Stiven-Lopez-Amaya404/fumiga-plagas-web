@@ -5,7 +5,8 @@
   background: var(--surface);
 }
 .login__brand {
-  background: linear-gradient(160deg, #00531a, var(--primary));
+  /* degradado del logo con un brillo verde azulado: sensacion moderna sin perder sobriedad */
+  background: radial-gradient(circle at 85% 15%, rgb(40 152 136 / 45%), transparent 45%), var(--brand-gradient);
   color: #fff;
   padding: 64px;
   display: flex;
@@ -33,10 +34,12 @@
   border-radius: 16px;
   padding: 32px;
 }
-.login__logo { display: flex; gap: 12px; align-items: center; margin-bottom: 24px; }
+.login__logo { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 20px; text-align: center; }
 .login__logo small { display: block; color: var(--on-surface-variant); font-size: 12px; }
+.login__panel h2, .login__hint { text-align: center; }
+.login__panel { border-top: 4px solid var(--accent); }
 /* Logo oficial de Fumiplagas Institucionales */
-.login__mark { width: 72px; height: 72px; object-fit: contain; }
+.login__mark { width: 150px; height: 150px; object-fit: contain; }
 .login__panel h2 { margin: 0; font-size: 24px; }
 .login__hint { margin: 4px 0 24px; color: var(--on-surface-variant); }
 .login form { display: flex; flex-direction: column; gap: 8px; }
@@ -60,3 +63,4 @@
 }
 /* Enlace con aspecto de boton (pagina del enlace del correo, RN-IAM-04) */
 .login__link { display: block; text-align: center; padding: 12px; border-radius: 8px; background: var(--primary); color: var(--on-primary, #fff); font-weight: 600; text-decoration: none; }
+.login__hint a, .login__foot a { color: var(--accent); font-weight: 600; }

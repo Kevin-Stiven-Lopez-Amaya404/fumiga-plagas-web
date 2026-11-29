@@ -39,11 +39,7 @@ export function LoginPage({ gateway, onLogin, account }: { gateway: AuthGateway;
 
       <section className="login__panel">
         <div className="login__logo">
-          <img className="login__mark" src="/logo.png" alt="" />
-          <div>
-            <strong>Fumiga Plagas</strong>
-            <small>Protegemos lo que te importa</small>
-          </div>
+          <img className="login__mark" src="/logo.png" alt="Fumiplagas Institucionales" />
         </div>
         <h2>Iniciar sesión</h2>
         <p className="login__hint">Portal del administrador</p>

@@ -76,7 +76,7 @@ export function UsersPage({ gateway, customers, operations }: { gateway: UsersGa
             ? 'cree su clave (el enlace vence en 72 horas).' : 'elija una clave nueva (el enlace vence en 1 hora).'}</p>
           {secret.link && <p className="muted">Si el correo no le llega, compártele este enlace por un medio seguro:</p>}
           <div className="row">
-            {secret.link && <code style={{ fontSize: 13, padding: '8px 12px', background: '#eef4ee', borderRadius: 8, wordBreak: 'break-all' }}>{secret.link}</code>}
+            {secret.link && <code style={{ fontSize: 13, padding: '8px 12px', background: '#eef3f7', borderRadius: 8, wordBreak: 'break-all' }}>{secret.link}</code>}
             {secret.link && <button className="btn btn--ghost" onClick={() => void navigator.clipboard?.writeText(secret.link!)}>Copiar</button>}
             <button className="btn btn--ghost" onClick={() => setSecret(null)}>Listo</button>
           </div>
@@ -87,7 +87,7 @@ export function UsersPage({ gateway, customers, operations }: { gateway: UsersGa
           <h2>Clave temporal de {secret.who}</h2>
           <p>Entrégala a la persona por un medio seguro. <strong>No se volverá a mostrar.</strong> Al entrar con <strong>{secret.email}</strong> se le pedirá crear su propia clave.</p>
           <div className="row">
-            <code style={{ fontSize: 22, letterSpacing: '0.08em', padding: '8px 14px', background: '#eef4ee', borderRadius: 8 }}>{secret.temporaryPassword}</code>
+            <code style={{ fontSize: 22, letterSpacing: '0.08em', padding: '8px 14px', background: '#eef3f7', borderRadius: 8 }}>{secret.temporaryPassword}</code>
             <button className="btn btn--ghost" onClick={() => void navigator.clipboard?.writeText(secret.temporaryPassword!)}>Copiar</button>
             <button className="btn btn--ghost" onClick={() => setSecret(null)}>Listo</button>
           </div>
