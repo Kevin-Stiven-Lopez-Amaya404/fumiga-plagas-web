@@ -32,3 +32,20 @@ export function passwordProblem(password: string): string | null {
   if (!/[A-Za-zÁÉÍÓÚÑáéíóúñ]/.test(password) || !/\d/.test(password)) return 'Debe tener letras y números'
   return null
 }
+
+/**
+ * Como recibe el acceso la persona. Con correo (RN-IAM-04): emailedTo + link (el enlace se muestra por si el correo no llega).
+ * Sin correo (ADR-006): temporaryPassword, que se ve una sola vez.
+ */
+export interface AccessGrant {
+  temporaryPassword: string | null
+  emailedTo: string | null
+  link: string | null
+}
+
+/** Enlace del correo (invitacion o restablecer clave). */
+export interface LinkInfo {
+  purpose: 'INVITE' | 'RESET'
+  email: string
+  fullName: string
+}

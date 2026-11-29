@@ -61,3 +61,5 @@
   .login { grid-template-columns: 1fr; }
   .login__brand { display: none; }
 }
+/* Enlace con aspecto de boton (pagina del enlace del correo, RN-IAM-04) */
+.login__link { display: block; text-align: center; padding: 12px; border-radius: 8px; background: var(--primary); color: var(--on-primary, #fff); font-weight: 600; text-decoration: none; }

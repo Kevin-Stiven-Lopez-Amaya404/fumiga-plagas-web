@@ -15,7 +15,7 @@ describe('UsersPage (HU-ADM-002, ADR-006)', () => {
   it('lista usuarios con su estado y muestra la clave temporal UNA vez al restablecer', async () => {
     const gateway = {
       list: vi.fn(async () => [user({}), user({ id: 'u2', fullName: 'Ana Ruiz', email: 'ana@ee.co', role: 'CUSTOMER', customerId: 'c1', siteIds: ['s1'], mustChangePassword: true })]),
-      resetPassword: vi.fn(async () => 'TempKey12345'),
+      resetPassword: vi.fn(async () => ({ temporaryPassword: 'TempKey12345', emailedTo: null, link: null })),
     }
     const customers = { search: async () => [{ id: 'c1', legalName: 'Empresa Ejemplo S.A.' }] }
     const operations = { technicians: async () => [] }
@@ -31,6 +31,20 @@ describe('UsersPage (HU-ADM-002, ADR-006)', () => {
     expect(screen.getByText('No se volverá a mostrar.')).toBeInTheDocument()
     fireEvent.click(screen.getByText('Listo'))
     expect(screen.queryByText('TempKey12345')).not.toBeInTheDocument()
+  })
+
+  it('con correo: el invitado aparece como Invitado y al reenviar se ve a quién se envió y el enlace de respaldo', async () => {
+    const gateway = {
+      list: vi.fn(async () => [user({ status: 'INVITED', fullName: 'Laura Prueba', email: 'laura@fp.co' })]),
+      resetPassword: vi.fn(async () => ({ temporaryPassword: null, emailedTo: 'laura@fp.co', link: 'http://x/activar/abc' })),
+    }
+    render(<UsersPage gateway={gateway as unknown as UsersGateway} customers={{ search: async () => [] } as unknown as CustomersGateway}
+      operations={{ technicians: async () => [] } as unknown as OperationsGateway} />)
+    const laura = (await screen.findByText('Laura Prueba')).closest('tr')!
+    expect(within(laura).getByText('Invitado')).toBeInTheDocument()
+    fireEvent.click(within(laura).getByText('Reenviar invitación'))
+    expect(await screen.findByText('Invitación enviada')).toBeInTheDocument()
+    expect(screen.getByText('http://x/activar/abc')).toBeInTheDocument()
   })
 })
 
