@@ -39,5 +39,6 @@ export function httpOperationsGateway(http: Http, token: string): OperationsGate
     createAlert: (input) => http('/alerts', { method: 'POST', body: input }),
     scheduleCorrectiveVisit: (id, visit) => http(`/alerts/${id}/corrective-visit`, { method: 'POST', body: visit }),
     resolveAlert: (id, note) => http(`/alerts/${id}/resolve`, { method: 'POST', body: { note } }),
+    dashboard: () => http('/dashboard'),
   }
 }

@@ -1,5 +1,5 @@
 import type { License, Product, ProductLot, ProductSummary, Technician, TechnicianSummary } from '../domain/operations'
-import type { AlertSeverity, AlertStatus, AlertView, OrderDetail, OrderStatus, RecurrenceFrequency, ServiceOrder } from '../domain/orders'
+import type { AlertSeverity, AlertStatus, AlertView, Dashboard, OrderDetail, OrderStatus, RecurrenceFrequency, ServiceOrder } from '../domain/orders'
 
 export interface LicenseInput { number: string; issuer: string; issuedOn: string; expiresOn: string }
 
@@ -37,4 +37,6 @@ export interface OperationsGateway {
   createAlert(input: { customerId: string; siteId: string; customerName: string; siteName: string; severity: AlertSeverity; title: string; description: string }): Promise<AlertView>
   scheduleCorrectiveVisit(alertId: string, visit: { date: string; slotStart: string; slotEnd: string; technicianId: string | null }): Promise<ServiceOrder>
   resolveAlert(alertId: string, note: string): Promise<AlertView>
+  // R5: tablero (HU-ADM-015)
+  dashboard(): Promise<Dashboard>
 }

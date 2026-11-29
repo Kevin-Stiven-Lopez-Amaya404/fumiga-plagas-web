@@ -142,3 +142,18 @@ export const ALERT_TYPE: Record<AlertType, string> = {
 export function hoursLeft(a: Alert, now: number = Date.now()): number {
   return Math.round((Date.parse(a.dueAt) - now) / 3_600_000)
 }
+
+// ---------- HU-ADM-015: tablero ----------
+export interface Dashboard {
+  today: string
+  todayByStatus: Partial<Record<OrderStatus, number>>
+  technicians: { code: string; fullName: string; orders: number; finalized: number }[]
+  unassignedUpcoming: number
+  monthScheduled: number
+  monthFinalized: number
+  openAlertsBySeverity: Record<AlertSeverity, number>
+  overdueAlerts: number
+  licenses: { code: string; fullName: string; expiresOn: string; expired: boolean }[]
+  lowStockProducts: number
+  captures: { month: string; insects: number; rodents: number }[]
+}

@@ -3,7 +3,7 @@ import './admin.css'
 
 // Menu del portal (docs/12-ux-ui). Las entradas sin pantalla aun se muestran deshabilitadas con su entrega.
 const MENU: { to: string; label: string; release?: string }[] = [
-  { to: '/dashboard', label: 'Dashboard', release: 'R5' },
+  { to: '/dashboard', label: 'Dashboard' },
   { to: '/clientes', label: 'Clientes' },
   { to: '/ordenes', label: 'Órdenes de servicio' },
   { to: '/agenda', label: 'Agenda' },

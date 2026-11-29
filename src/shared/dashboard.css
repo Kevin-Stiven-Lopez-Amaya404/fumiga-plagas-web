@@ -1,0 +1,15 @@
+.dash-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.dash-tile { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; margin: 0; border-left: 4px solid var(--primary); }
+.dash-tile:hover { box-shadow: 0 4px 14px rgb(0 40 10 / 8%); }
+.dash-tile--warn { border-left-color: #c48a00; }
+.dash-tile--bad { border-left-color: var(--error); }
+.dash-tile__value { font-size: 26px; line-height: 32px; color: var(--on-surface); }
+.dash-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.dash-chart { width: 100%; max-height: 260px; margin-top: 12px; }
+.dash-chart__grid { stroke: #e3ebe2; stroke-width: 1; }
+.dash-chart__axis { font: 11px Inter, sans-serif; fill: var(--on-surface-variant); }
+.dash-chart__bar { fill: var(--primary); }
+.dash-chart__tip { fill: #141d23; }
+.dash-chart__tiptext { font: 11px Inter, sans-serif; fill: #c9d4c8; }
+.dash-chart__tipvalue { font: 600 12px Inter, sans-serif; fill: #fff; }
+@media (prefers-color-scheme: dark) { .dash-chart__grid { stroke: #2c3a2c; } }

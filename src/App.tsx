@@ -26,6 +26,7 @@ import { httpOperationsGateway } from './operations/adapter/out/httpOperationsGa
 import { BillingPage } from './billing/adapter/in/BillingPage'
 import { httpBillingGateway } from './billing/adapter/out/httpBillingGateway'
 import { AdminLayout } from './shared/AdminLayout'
+import { DashboardPage } from './shared/DashboardPage'
 import { createHttp } from './shared/http'
 
 const KEY = 'fumiga.session'
@@ -83,6 +84,7 @@ function AdminApp() {
   return (
     <Routes>
       <Route element={<AdminLayout fullName={session.fullName} onLogout={logout} />}>
+        <Route path="/dashboard" element={<DashboardPage operations={gateways.operations} documents={gateways.documents} billing={gateways.billing} />} />
         <Route path="/clientes" element={<CustomersPage gateway={gateways.customers} />} />
         <Route path="/clientes/nuevo" element={<NewCustomerPage gateway={gateways.customers} />} />
         <Route path="/clientes/:id" element={<CustomerDetailPage gateway={gateways.customers} />} />
@@ -98,7 +100,7 @@ function AdminApp() {
         <Route path="/certificados" element={<CertificatesPage gateway={gateways.documents} customers={gateways.customers} operations={gateways.operations} />} />
         <Route path="/configuracion" element={<SettingsPage gateway={gateways.documents} />} />
         <Route path="/usuarios" element={<UsersPage gateway={gateways.users} customers={gateways.customers} operations={gateways.operations} />} />
-        <Route path="*" element={<Navigate to="/agenda" replace />} />
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Route>
     </Routes>
   )
