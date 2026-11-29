@@ -23,6 +23,8 @@ import { OrdersPage } from './operations/adapter/in/OrdersPage'
 import { ProductsPage } from './operations/adapter/in/ProductsPage'
 import { TechniciansPage } from './operations/adapter/in/TechniciansPage'
 import { httpOperationsGateway } from './operations/adapter/out/httpOperationsGateway'
+import { BillingPage } from './billing/adapter/in/BillingPage'
+import { httpBillingGateway } from './billing/adapter/out/httpBillingGateway'
 import { AdminLayout } from './shared/AdminLayout'
 import { createHttp } from './shared/http'
 
@@ -63,6 +65,7 @@ function AdminApp() {
       operations: httpOperationsGateway(http, session.accessToken),
       documents: httpDocumentsGateway(http, session.accessToken),
       users: httpUsersGateway(http),
+      billing: httpBillingGateway(http),
     }
   }, [session, logout])
 
@@ -91,6 +94,7 @@ function AdminApp() {
         <Route path="/tecnicos" element={<TechniciansPage gateway={gateways.operations} />} />
         <Route path="/productos" element={<ProductsPage gateway={gateways.operations} />} />
         <Route path="/alertas" element={<AlertsPage gateway={gateways.operations} customers={gateways.customers} />} />
+        <Route path="/facturacion" element={<BillingPage gateway={gateways.billing} />} />
         <Route path="/certificados" element={<CertificatesPage gateway={gateways.documents} customers={gateways.customers} operations={gateways.operations} />} />
         <Route path="/configuracion" element={<SettingsPage gateway={gateways.documents} />} />
         <Route path="/usuarios" element={<UsersPage gateway={gateways.users} customers={gateways.customers} operations={gateways.operations} />} />
