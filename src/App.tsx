@@ -9,8 +9,11 @@ import { CertificatesPage } from './documents/adapter/in/CertificatesPage'
 import { SettingsPage } from './documents/adapter/in/SettingsPage'
 import { VerifyPage } from './documents/adapter/in/VerifyPage'
 import { httpDocumentsGateway, httpPublicVerifier } from './documents/adapter/out/httpDocumentsGateway'
+import { ChangePasswordPage } from './iam/adapter/in/ChangePasswordPage'
 import { LoginPage } from './iam/adapter/in/LoginPage'
+import { UsersPage } from './iam/adapter/in/UsersPage'
 import { httpAuthGateway } from './iam/adapter/out/httpAuthGateway'
+import { httpUsersGateway } from './iam/adapter/out/httpUsersGateway'
 import { isExpired, type Session } from './iam/domain/session'
 import { AgendaPage } from './operations/adapter/in/AgendaPage'
 import { NewOrderPage } from './operations/adapter/in/NewOrderPage'
@@ -58,6 +61,7 @@ function AdminApp() {
       customers: httpCustomersGateway(http),
       operations: httpOperationsGateway(http, session.accessToken),
       documents: httpDocumentsGateway(http, session.accessToken),
+      users: httpUsersGateway(http),
     }
   }, [session, logout])
 
@@ -67,6 +71,10 @@ function AdminApp() {
   }
 
   if (!session || !gateways) return <LoginPage gateway={httpAuthGateway} onLogin={onLogin} />
+  if (session.mustChangePassword) {
+    return <ChangePasswordPage gateway={gateways.users} fullName={session.fullName} onLogout={logout}
+      onDone={() => onLogin({ ...session, mustChangePassword: false })} />
+  }
 
   return (
     <Routes>
@@ -83,6 +91,7 @@ function AdminApp() {
         <Route path="/productos" element={<ProductsPage gateway={gateways.operations} />} />
         <Route path="/certificados" element={<CertificatesPage gateway={gateways.documents} customers={gateways.customers} operations={gateways.operations} />} />
         <Route path="/configuracion" element={<SettingsPage gateway={gateways.documents} />} />
+        <Route path="/usuarios" element={<UsersPage gateway={gateways.users} customers={gateways.customers} operations={gateways.operations} />} />
         <Route path="*" element={<Navigate to="/agenda" replace />} />
       </Route>
     </Routes>

@@ -7,6 +7,8 @@ export interface Session {
   expiresAt: number // epoch ms
   role: Role
   fullName: string
+  /** Entro con una clave temporal: debe cambiarla antes de usar el portal (ADR-006). */
+  mustChangePassword?: boolean
 }
 
 /** El portal web es del administrador; tecnico y cliente usan la app movil. */

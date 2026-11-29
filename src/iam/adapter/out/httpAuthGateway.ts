@@ -9,6 +9,7 @@ interface LoginResponse {
   expiresIn: number
   role: Role
   fullName: string
+  mustChangePassword: boolean
 }
 
 export const httpAuthGateway: AuthGateway = {
@@ -31,6 +32,7 @@ export const httpAuthGateway: AuthGateway = {
       expiresAt: Date.now() + body.expiresIn * 1000,
       role: body.role,
       fullName: body.fullName,
+      mustChangePassword: body.mustChangePassword,
     }
     return session
   },

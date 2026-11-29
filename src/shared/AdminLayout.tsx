@@ -12,6 +12,7 @@ const MENU: { to: string; label: string; release?: string }[] = [
   { to: '/certificados', label: 'Reportes y certificados' },
   { to: '/alertas', label: 'Alertas', release: 'R4' },
   { to: '/facturacion', label: 'Facturación', release: 'R4' },
+  { to: '/usuarios', label: 'Usuarios y accesos' },
   { to: '/configuracion', label: 'Configuración' },
 ]
 
