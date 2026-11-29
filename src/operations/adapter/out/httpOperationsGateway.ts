@@ -10,12 +10,13 @@ export function httpOperationsGateway(http: Http, token: string): OperationsGate
     registerProduct: (input) => http('/products', { method: 'POST', body: input }),
     addLot: (id, lot) => http(`/products/${id}/lots`, { method: 'POST', body: lot }),
 
-    orders({ from, to, status, technicianId, unassigned }) {
+    orders({ from, to, status, technicianId, customerId, unassigned }) {
       const p = new URLSearchParams()
       if (from) p.set('from', from)
       if (to) p.set('to', to)
       if (status) p.set('status', status)
       if (technicianId) p.set('technicianId', technicianId)
+      if (customerId) p.set('customerId', customerId)
       if (unassigned) p.set('unassigned', 'true')
       return http(`/orders?${p}`)
     },

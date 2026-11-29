@@ -16,7 +16,7 @@ export interface NewOrderInput {
   products: { productId: string; dose: string }[]
 }
 
-export interface OrderFilter { from?: string; to?: string; status?: OrderStatus | ''; technicianId?: string; unassigned?: boolean }
+export interface OrderFilter { from?: string; to?: string; status?: OrderStatus | ''; technicianId?: string; customerId?: string; unassigned?: boolean }
 
 export interface OperationsGateway {
   technicians(): Promise<TechnicianSummary[]>

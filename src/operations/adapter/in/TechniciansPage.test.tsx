@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import type { OperationsGateway } from '../../application/ports'
 import type { TechnicianSummary } from '../../domain/operations'
@@ -13,7 +14,7 @@ const tech = (code: string, name: string, status: TechnicianSummary['licenseStat
 describe('TechniciansPage (HU-ADM-006)', () => {
   it('marca el estado del CAP de cada técnico', async () => {
     const gateway = { technicians: async () => [tech('TEC-402', 'Roberto Mendoza', 'VALID'), tech('TEC-405', 'Carlos Perez', 'EXPIRING'), tech('TEC-499', 'Sin Carne', null)] }
-    render(<TechniciansPage gateway={gateway as unknown as OperationsGateway} />)
+    render(<MemoryRouter><TechniciansPage gateway={gateway as unknown as OperationsGateway} /></MemoryRouter>)
 
     const carlos = (await screen.findByText('Carlos Perez')).closest('tr')!
     expect(within(carlos).getByText('CAP por vencer')).toBeInTheDocument()

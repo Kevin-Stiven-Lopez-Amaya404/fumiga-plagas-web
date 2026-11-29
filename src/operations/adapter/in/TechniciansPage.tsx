@@ -1,4 +1,5 @@
 import { useState, type ComponentProps, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { formatDate } from '../../../shared/format'
 import { useAsync } from '../../../shared/useAsync'
 import type { LicenseInput, OperationsGateway } from '../../application/ports'
@@ -44,7 +45,7 @@ export function TechniciansPage({ gateway }: { gateway: OperationsGateway }) {
               const days = t.license ? daysUntil(t.license.expiresOn) : null
               return (
                 <tr key={t.technician.id}>
-                  <td><strong>{t.technician.code}</strong></td>
+                  <td><Link to={`/tecnicos/${t.technician.id}`}><strong>{t.technician.code}</strong></Link></td>
                   <td>{t.technician.fullName}<br /><span className="muted">{t.technician.email}</span></td>
                   <td>{t.technician.zone ?? '—'}</td>
                   <td>{t.technician.dailyCapacity} / día</td>

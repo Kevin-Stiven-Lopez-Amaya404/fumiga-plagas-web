@@ -21,11 +21,13 @@ import { NewOrderPage } from './operations/adapter/in/NewOrderPage'
 import { OrderDetailPage } from './operations/adapter/in/OrderDetailPage'
 import { OrdersPage } from './operations/adapter/in/OrdersPage'
 import { ProductsPage } from './operations/adapter/in/ProductsPage'
+import { TechnicianDetailPage } from './operations/adapter/in/TechnicianDetailPage'
 import { TechniciansPage } from './operations/adapter/in/TechniciansPage'
 import { httpOperationsGateway } from './operations/adapter/out/httpOperationsGateway'
 import { BillingPage } from './billing/adapter/in/BillingPage'
 import { httpBillingGateway } from './billing/adapter/out/httpBillingGateway'
 import { AdminLayout } from './shared/AdminLayout'
+import { CustomerHistory } from './shared/CustomerHistory'
 import { DashboardPage } from './shared/DashboardPage'
 import { createHttp } from './shared/http'
 
@@ -87,13 +89,15 @@ function AdminApp() {
         <Route path="/dashboard" element={<DashboardPage operations={gateways.operations} documents={gateways.documents} billing={gateways.billing} />} />
         <Route path="/clientes" element={<CustomersPage gateway={gateways.customers} />} />
         <Route path="/clientes/nuevo" element={<NewCustomerPage gateway={gateways.customers} />} />
-        <Route path="/clientes/:id" element={<CustomerDetailPage gateway={gateways.customers} />} />
+        <Route path="/clientes/:id" element={<CustomerDetailPage gateway={gateways.customers}
+          renderHistory={(id) => <CustomerHistory customerId={id} operations={gateways.operations} documents={gateways.documents} billing={gateways.billing} />} />} />
         <Route path="/sedes/:siteId/estaciones" element={<StationsPage gateway={gateways.customers} />} />
         <Route path="/ordenes" element={<OrdersPage gateway={gateways.operations} />} />
         <Route path="/ordenes/nueva" element={<NewOrderPage gateway={gateways.operations} customers={gateways.customers} />} />
         <Route path="/ordenes/:id" element={<OrderDetailPage gateway={gateways.operations} documents={gateways.documents} />} />
         <Route path="/agenda" element={<AgendaPage gateway={gateways.operations} />} />
         <Route path="/tecnicos" element={<TechniciansPage gateway={gateways.operations} />} />
+        <Route path="/tecnicos/:id" element={<TechnicianDetailPage gateway={gateways.operations} />} />
         <Route path="/productos" element={<ProductsPage gateway={gateways.operations} />} />
         <Route path="/alertas" element={<AlertsPage gateway={gateways.operations} customers={gateways.customers} />} />
         <Route path="/facturacion" element={<BillingPage gateway={gateways.billing} />} />
