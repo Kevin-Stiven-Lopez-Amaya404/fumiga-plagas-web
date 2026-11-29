@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { Fragment, useState, type FormEvent } from 'react'
 import type { CustomersGateway } from '../../../customers/application/ports'
 import type { OperationsGateway } from '../../../operations/application/ports'
 import { attempt, Input, Notice, Select } from '../../../shared/ui'
@@ -20,6 +20,7 @@ export function UsersPage({ gateway, customers, operations }: { gateway: UsersGa
   const [roleFilter, setRoleFilter] = useState<Role | ''>('')
   const [creating, setCreating] = useState(false)
   const [secret, setSecret] = useState<{ who: string; email: string; password: string } | null>(null)
+  const [editingSites, setEditingSites] = useState<string | null>(null)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
   const clientName = (id: string | null) => clients.data?.find((c) => c.id === id)?.legalName ?? '—'
@@ -93,13 +94,14 @@ export function UsersPage({ gateway, customers, operations }: { gateway: UsersGa
 
       <div className="card">
         <table className="table">
-          <thead><tr><th>Usuario</th><th>Rol</th><th>Acceso a</th><th>Último ingreso</th><th>Estado</th><th style={{ width: 260 }}>Acciones</th></tr></thead>
+          <thead><tr><th>Usuario</th><th>Rol</th><th>Acceso a</th><th>Último ingreso</th><th>Estado</th><th style={{ width: 300 }}>Acciones</th></tr></thead>
           <tbody>
             {users.loading && <tr><td colSpan={6} className="muted">Cargando…</td></tr>}
             {list.map((u) => {
               const t = techName(u.technicianId)
               return (
-                <tr key={u.id}>
+                <Fragment key={u.id}>
+                <tr>
                   <td><strong>{u.fullName}</strong><br /><span className="muted">{u.email}</span></td>
                   <td>{ROLE_LABEL[u.role]}</td>
                   <td>
@@ -114,11 +116,23 @@ export function UsersPage({ gateway, customers, operations }: { gateway: UsersGa
                   </td>
                   <td>
                     <div className="row" style={{ flexWrap: 'nowrap', gap: 6 }}>
-                      <button className="btn btn--ghost btn--sm" onClick={() => void reset(u)}>Restablecer clave</button>
+                      <button className="btn btn--ghost btn--sm" onClick={() => void reset(u)} title="Restablecer con una clave temporal">Nueva clave</button>
                       <button className="btn btn--ghost btn--sm" onClick={() => void toggle(u)}>{u.status === 'ACTIVE' ? 'Desactivar' : 'Activar'}</button>
+                      {u.role === 'CUSTOMER' && <button className="btn btn--ghost btn--sm" onClick={() => setEditingSites(editingSites === u.id ? null : u.id)}>Sedes</button>}
                     </div>
                   </td>
                 </tr>
+                {editingSites === u.id && u.customerId && (
+                  <tr><td colSpan={6}>
+                    <SitesEditor customers={customers} user={u} onCancel={() => setEditingSites(null)}
+                      onSave={async (siteIds) => {
+                        setMsg(await attempt(() => gateway.setSites(u.id, siteIds), `Sedes de ${u.fullName} actualizadas. Aplican en su próximo inicio de sesión.`))
+                        setEditingSites(null)
+                        await users.reload()
+                      }} />
+                  </td></tr>
+                )}
+                </Fragment>
               )
             })}
           </tbody>
@@ -190,5 +204,27 @@ function NewUserForm({ customers, clients, technicians, onSubmit }: {
         Crear usuario y generar clave temporal
       </button>
     </form>
+  )
+}
+
+/** RN-IAM-02: sedes que ve un usuario cliente. El cambio aplica en su proximo inicio de sesion (van en el token). */
+function SitesEditor({ customers, user, onSave, onCancel }: {
+  customers: CustomersGateway; user: UserView; onSave: (siteIds: string[]) => void; onCancel: () => void
+}) {
+  const detail = useAsync(() => customers.detail(user.customerId!), [customers, user.customerId])
+  const [sites, setSites] = useState<string[]>(user.siteIds)
+  return (
+    <div className="row" style={{ alignItems: 'center' }}>
+      <strong>Sedes que ve {user.fullName}:</strong>
+      {detail.data?.sites.map(({ site }) => (
+        <label key={site.id} className="row" style={{ gap: 6 }}>
+          <input type="checkbox" checked={sites.includes(site.id)}
+            onChange={(e) => setSites(e.target.checked ? [...sites, site.id] : sites.filter((s) => s !== site.id))} />
+          {site.name}
+        </label>
+      ))}
+      <button className="btn btn--sm" disabled={sites.length === 0} onClick={() => onSave(sites)}>Guardar</button>
+      <button className="btn btn--ghost btn--sm" onClick={onCancel}>Cancelar</button>
+    </div>
   )
 }

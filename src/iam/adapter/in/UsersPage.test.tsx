@@ -26,7 +26,7 @@ describe('UsersPage (HU-ADM-002, ADR-006)', () => {
     expect(within(ana).getByText('Clave temporal')).toBeInTheDocument()
     expect(await within(ana).findByText('Empresa Ejemplo S.A.')).toBeInTheDocument()
 
-    fireEvent.click(within(ana).getByText('Restablecer clave'))
+    fireEvent.click(within(ana).getByText('Nueva clave'))
     expect(await screen.findByText('TempKey12345')).toBeInTheDocument()
     expect(screen.getByText('No se volverá a mostrar.')).toBeInTheDocument()
     fireEvent.click(screen.getByText('Listo'))

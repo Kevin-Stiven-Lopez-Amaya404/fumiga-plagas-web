@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import type { BillingGateway } from '../billing/application/ports'
 import { monthLabel, totals } from '../billing/domain/billing'
 import type { DocumentsGateway } from '../documents/application/ports'
+import { expiresSoon } from '../documents/domain/documents'
 import type { OperationsGateway } from '../operations/application/ports'
 import type { Dashboard } from '../operations/domain/orders'
 import { formatCop, formatDate } from './format'
@@ -21,6 +22,8 @@ export function DashboardPage({ operations, documents, billing }: {
   const month = today.slice(0, 7)
   const certs = useAsync(() => documents.certificates({ from: `${month}-01` }), [documents, month])
   const invoices = useAsync(() => billing.invoices({ period: month }), [billing, month])
+  // RN-DOC-07: mientras no haya correo, los certificados por vencer (30 dias) se avisan aqui
+  const expiring = useAsync(async () => (await documents.certificates({})).filter((c) => expiresSoon(c)), [documents])
 
   const d = ops.data
   const s = d?.todayByStatus ?? {}
@@ -68,7 +71,10 @@ export function DashboardPage({ operations, documents, billing }: {
             ))}
             {d && d.lowStockProducts > 0 && <li><span className="chip chip--bad">Stock bajo</span> {d.lowStockProducts} producto(s) por debajo del mínimo <Link to="/productos">Ver</Link></li>}
             {d && d.overdueAlerts > 0 && <li><span className="chip chip--bad">Alertas</span> {d.overdueAlerts} fuera de plazo <Link to="/alertas">Atender</Link></li>}
-            {d && !d.licenses.length && !d.lowStockProducts && !d.overdueAlerts && <li className="muted">Nada pendiente. Todo en orden.</li>}
+            {expiring.data?.map((c) => (
+              <li key={c.id}><span className="chip chip--warn">Certificado por vencer</span> {c.customerName} · {c.siteName} · vence {formatDate(c.validUntil)} <Link to="/certificados">Ver</Link></li>
+            ))}
+            {d && !d.licenses.length && !d.lowStockProducts && !d.overdueAlerts && !expiring.data?.length && <li className="muted">Nada pendiente. Todo en orden.</li>}
           </ul>
         </div>
       </div>
