@@ -9,9 +9,11 @@ import { CertificatesPage } from './documents/adapter/in/CertificatesPage'
 import { SettingsPage } from './documents/adapter/in/SettingsPage'
 import { VerifyPage } from './documents/adapter/in/VerifyPage'
 import { httpDocumentsGateway, httpPublicVerifier } from './documents/adapter/out/httpDocumentsGateway'
+import { AccountLinkPage } from './iam/adapter/in/AccountLinkPage'
 import { ChangePasswordPage } from './iam/adapter/in/ChangePasswordPage'
 import { LoginPage } from './iam/adapter/in/LoginPage'
 import { UsersPage } from './iam/adapter/in/UsersPage'
+import { httpAccountGateway } from './iam/adapter/out/httpAccountGateway'
 import { httpAuthGateway } from './iam/adapter/out/httpAuthGateway'
 import { httpUsersGateway } from './iam/adapter/out/httpUsersGateway'
 import { isExpired, type Session } from './iam/domain/session'
@@ -45,6 +47,9 @@ export default function App() {
       <Routes>
         {/* HU-PUB-001: el QR del certificado abre esta pagina, sin iniciar sesion */}
         <Route path="/verificar/:code" element={<VerifyPage verifier={httpPublicVerifier} />} />
+        {/* RN-IAM-04 / HU-IAM-001: enlaces del correo (invitacion y restablecer clave), sin sesion */}
+        <Route path="/activar/:token" element={<AccountLinkPage gateway={httpAccountGateway} />} />
+        <Route path="/restablecer/:token" element={<AccountLinkPage gateway={httpAccountGateway} />} />
         <Route path="*" element={<AdminApp />} />
       </Routes>
     </BrowserRouter>
@@ -77,7 +82,7 @@ function AdminApp() {
     setSession(s)
   }
 
-  if (!session || !gateways) return <LoginPage gateway={httpAuthGateway} onLogin={onLogin} />
+  if (!session || !gateways) return <LoginPage gateway={httpAuthGateway} onLogin={onLogin} account={httpAccountGateway} />
   if (session.mustChangePassword) {
     return <ChangePasswordPage gateway={gateways.users} fullName={session.fullName} onLogout={logout}
       onDone={() => onLogin({ ...session, mustChangePassword: false })} />

@@ -5,9 +5,10 @@ import { attempt, Input, Notice, Select } from '../../../shared/ui'
 import { useAsync } from '../../../shared/useAsync'
 import type { UsersGateway } from '../../application/ports'
 import type { Role } from '../../domain/session'
-import { ROLE_LABEL, type NewUserInput, type UserView } from '../../domain/users'
+import { ROLE_LABEL, type AccessGrant, type NewUserInput, type UserView } from '../../domain/users'
 
 const dateTime = new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeStyle: 'short' })
+const STATUS_LABEL = { ACTIVE: 'Activo', INVITED: 'Invitado', INACTIVE: 'Inactivo' } as const
 
 /**
  * HU-ADM-002 (ADR-006): crear accesos para administradores, técnicos (ligados a su ficha) y clientes (con sus sedes).
@@ -19,7 +20,7 @@ export function UsersPage({ gateway, customers, operations }: { gateway: UsersGa
   const techs = useAsync(() => operations.technicians(), [operations])
   const [roleFilter, setRoleFilter] = useState<Role | ''>('')
   const [creating, setCreating] = useState(false)
-  const [secret, setSecret] = useState<{ who: string; email: string; password: string } | null>(null)
+  const [secret, setSecret] = useState<({ who: string; email: string } & AccessGrant) | null>(null)
   const [editingSites, setEditingSites] = useState<string | null>(null)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
@@ -32,7 +33,7 @@ export function UsersPage({ gateway, customers, operations }: { gateway: UsersGa
     setMsg(null)
     try {
       const r = await gateway.create(input)
-      setSecret({ who: r.user.fullName, email: r.user.email, password: r.temporaryPassword })
+      setSecret({ who: r.user.fullName, email: r.user.email, temporaryPassword: r.temporaryPassword, emailedTo: r.emailedTo, link: r.link })
       setCreating(false)
       await users.reload()
     } catch (e) {
@@ -43,7 +44,7 @@ export function UsersPage({ gateway, customers, operations }: { gateway: UsersGa
   async function reset(u: UserView) {
     setMsg(null)
     try {
-      setSecret({ who: u.fullName, email: u.email, password: await gateway.resetPassword(u.id) })
+      setSecret({ who: u.fullName, email: u.email, ...(await gateway.resetPassword(u.id)) })
       await users.reload()
     } catch (e) {
       setMsg({ ok: false, text: e instanceof Error ? e.message : 'No se pudo restablecer la clave' })
@@ -62,19 +63,32 @@ export function UsersPage({ gateway, customers, operations }: { gateway: UsersGa
       <div className="page-head">
         <div>
           <h1>Usuarios y accesos</h1>
-          <p>{users.data?.length ?? 0} usuarios. Sin correo configurado, el acceso se entrega con una clave temporal que el usuario cambia al entrar.</p>
+          <p>{users.data?.length ?? 0} usuarios. Cada persona recibe por correo un enlace para crear su propia clave.</p>
         </div>
         <button className="btn" onClick={() => { setCreating(!creating); setSecret(null) }}>{creating ? 'Cerrar' : '+ Nuevo usuario'}</button>
       </div>
       <Notice msg={users.error ? { ok: false, text: users.error } : msg} />
 
-      {secret && (
+      {secret?.emailedTo && (
+        <div className="card" role="status" style={{ borderColor: 'var(--primary)' }}>
+          <h2>{secret.link ? 'Invitación enviada' : 'Enlace para cambiar la clave enviado'}</h2>
+          <p>Enviamos un correo a <strong>{secret.emailedTo}</strong> para que {secret.who} {secret.link
+            ? 'cree su clave (el enlace vence en 72 horas).' : 'elija una clave nueva (el enlace vence en 1 hora).'}</p>
+          {secret.link && <p className="muted">Si el correo no le llega, compártele este enlace por un medio seguro:</p>}
+          <div className="row">
+            {secret.link && <code style={{ fontSize: 13, padding: '8px 12px', background: '#eef4ee', borderRadius: 8, wordBreak: 'break-all' }}>{secret.link}</code>}
+            {secret.link && <button className="btn btn--ghost" onClick={() => void navigator.clipboard?.writeText(secret.link!)}>Copiar</button>}
+            <button className="btn btn--ghost" onClick={() => setSecret(null)}>Listo</button>
+          </div>
+        </div>
+      )}
+      {secret?.temporaryPassword && (
         <div className="card" role="status" style={{ borderColor: 'var(--primary)' }}>
           <h2>Clave temporal de {secret.who}</h2>
           <p>Entrégala a la persona por un medio seguro. <strong>No se volverá a mostrar.</strong> Al entrar con <strong>{secret.email}</strong> se le pedirá crear su propia clave.</p>
           <div className="row">
-            <code style={{ fontSize: 22, letterSpacing: '0.08em', padding: '8px 14px', background: '#eef4ee', borderRadius: 8 }}>{secret.password}</code>
-            <button className="btn btn--ghost" onClick={() => void navigator.clipboard?.writeText(secret.password)}>Copiar</button>
+            <code style={{ fontSize: 22, letterSpacing: '0.08em', padding: '8px 14px', background: '#eef4ee', borderRadius: 8 }}>{secret.temporaryPassword}</code>
+            <button className="btn btn--ghost" onClick={() => void navigator.clipboard?.writeText(secret.temporaryPassword!)}>Copiar</button>
             <button className="btn btn--ghost" onClick={() => setSecret(null)}>Listo</button>
           </div>
         </div>
@@ -111,13 +125,13 @@ export function UsersPage({ gateway, customers, operations }: { gateway: UsersGa
                   </td>
                   <td>{u.lastLoginAt ? dateTime.format(new Date(u.lastLoginAt)) : <span className="muted">Nunca</span>}</td>
                   <td>
-                    <span className={`chip ${u.status === 'ACTIVE' ? 'chip--ok' : 'chip--off'}`}>{u.status === 'ACTIVE' ? 'Activo' : 'Inactivo'}</span>
+                    <span className={`chip ${u.status === 'ACTIVE' ? 'chip--ok' : u.status === 'INVITED' ? 'chip--warn' : 'chip--off'}`}>{STATUS_LABEL[u.status]}</span>
                     {u.mustChangePassword && u.status === 'ACTIVE' && <><br /><span className="chip chip--warn">Clave temporal</span></>}
                   </td>
                   <td>
                     <div className="row" style={{ flexWrap: 'nowrap', gap: 6 }}>
-                      <button className="btn btn--ghost btn--sm" onClick={() => void reset(u)} title="Restablecer con una clave temporal">Nueva clave</button>
-                      <button className="btn btn--ghost btn--sm" onClick={() => void toggle(u)}>{u.status === 'ACTIVE' ? 'Desactivar' : 'Activar'}</button>
+                      <button className="btn btn--ghost btn--sm" onClick={() => void reset(u)} title={u.status === 'INVITED' ? 'Reenviar la invitación por correo' : 'Enviar un enlace para cambiar la clave'}>{u.status === 'INVITED' ? 'Reenviar invitación' : 'Nueva clave'}</button>
+                      <button className="btn btn--ghost btn--sm" onClick={() => void toggle(u)}>{u.status === 'INACTIVE' ? 'Activar' : 'Desactivar'}</button>
                       {u.role === 'CUSTOMER' && <button className="btn btn--ghost btn--sm" onClick={() => setEditingSites(editingSites === u.id ? null : u.id)}>Sedes</button>}
                     </div>
                   </td>
