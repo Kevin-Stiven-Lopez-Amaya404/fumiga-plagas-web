@@ -10,7 +10,7 @@ const MENU: { to: string; label: string; release?: string }[] = [
   { to: '/tecnicos', label: 'Técnicos' },
   { to: '/productos', label: 'Productos e inventario' },
   { to: '/certificados', label: 'Reportes y certificados' },
-  { to: '/alertas', label: 'Alertas', release: 'R4' },
+  { to: '/alertas', label: 'Alertas' },
   { to: '/facturacion', label: 'Facturación', release: 'R4' },
   { to: '/usuarios', label: 'Usuarios y accesos' },
   { to: '/configuracion', label: 'Configuración' },

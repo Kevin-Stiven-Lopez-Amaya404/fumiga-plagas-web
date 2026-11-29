@@ -29,5 +29,15 @@ export function httpOperationsGateway(http: Http, token: string): OperationsGate
       if (!res.ok) throw new Error('No se pudo cargar la foto')
       return URL.createObjectURL(await res.blob())
     },
+    alerts({ status, severity, customerId }) {
+      const p = new URLSearchParams()
+      if (status) p.set('status', status)
+      if (severity) p.set('severity', severity)
+      if (customerId) p.set('customerId', customerId)
+      return http(`/alerts?${p}`)
+    },
+    createAlert: (input) => http('/alerts', { method: 'POST', body: input }),
+    scheduleCorrectiveVisit: (id, visit) => http(`/alerts/${id}/corrective-visit`, { method: 'POST', body: visit }),
+    resolveAlert: (id, note) => http(`/alerts/${id}/resolve`, { method: 'POST', body: { note } }),
   }
 }

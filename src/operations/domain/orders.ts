@@ -89,3 +89,56 @@ export function inspectionSummary(type: 'EC' | 'UV' | 'TP', data: Record<string,
   const lamp: Record<string, string> = { OK: 'lámpara OK', TUBE_BROKEN: 'tubo fundido', NEEDS_CLEANING: 'requiere limpieza', BALLAST_FAILING: 'balastro fallando' }
   return type === 'UV' ? `${total} capturas · ${lamp[String(data.lampStatus)] ?? data.lampStatus}` : `${total} capturas`
 }
+
+// ---------- HU-ADM-012: alertas (RN-OPS-09) ----------
+export type AlertSeverity = 'HIGH' | 'MEDIUM' | 'LOW'
+export type AlertStatus = 'OPEN' | 'SCHEDULED' | 'RESOLVED'
+export type AlertType = 'RODENT_CAPTURED' | 'HIGH_CAPTURES' | 'STATION_DAMAGED' | 'STATION_MISSING' | 'LAMP_FAILURE'
+  | 'STATION_NOT_INSPECTED' | 'MANUAL' | 'CUSTOMER_REQUEST'
+
+export interface Alert {
+  id: string
+  code: string
+  customerId: string
+  siteId: string
+  customerName: string
+  siteName: string
+  orderId: string | null
+  stationId: string | null
+  stationCode: string | null
+  type: AlertType
+  severity: AlertSeverity
+  title: string
+  description: string | null
+  status: AlertStatus
+  correctiveOrderId: string | null
+  createdAt: string
+  dueAt: string
+  resolvedAt: string | null
+  resolutionNote: string | null
+}
+
+export interface AlertView { alert: Alert; overdue: boolean }
+
+export const SEVERITY: Record<AlertSeverity, { label: string; chip: string; sla: string }> = {
+  HIGH: { label: 'Alta', chip: 'chip--bad', sla: '24 h' },
+  MEDIUM: { label: 'Media', chip: 'chip--warn', sla: '72 h' },
+  LOW: { label: 'Baja', chip: 'chip--off', sla: '7 días' },
+}
+
+export const ALERT_STATUS: Record<AlertStatus, { label: string; chip: string }> = {
+  OPEN: { label: 'Abierta', chip: 'chip--warn' },
+  SCHEDULED: { label: 'Visita programada', chip: 'chip--ok' },
+  RESOLVED: { label: 'Resuelta', chip: 'chip--off' },
+}
+
+export const ALERT_TYPE: Record<AlertType, string> = {
+  RODENT_CAPTURED: 'Roedor capturado', HIGH_CAPTURES: 'Capturas altas', STATION_DAMAGED: 'Estación dañada',
+  STATION_MISSING: 'Estación faltante', LAMP_FAILURE: 'Lámpara UV', STATION_NOT_INSPECTED: 'Sin inspeccionar',
+  MANUAL: 'Manual', CUSTOMER_REQUEST: 'Solicitud del cliente',
+}
+
+/** Horas que faltan para el plazo (negativo = vencida). */
+export function hoursLeft(a: Alert, now: number = Date.now()): number {
+  return Math.round((Date.parse(a.dueAt) - now) / 3_600_000)
+}

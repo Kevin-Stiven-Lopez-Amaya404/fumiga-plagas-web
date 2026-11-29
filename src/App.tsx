@@ -16,6 +16,7 @@ import { httpAuthGateway } from './iam/adapter/out/httpAuthGateway'
 import { httpUsersGateway } from './iam/adapter/out/httpUsersGateway'
 import { isExpired, type Session } from './iam/domain/session'
 import { AgendaPage } from './operations/adapter/in/AgendaPage'
+import { AlertsPage } from './operations/adapter/in/AlertsPage'
 import { NewOrderPage } from './operations/adapter/in/NewOrderPage'
 import { OrderDetailPage } from './operations/adapter/in/OrderDetailPage'
 import { OrdersPage } from './operations/adapter/in/OrdersPage'
@@ -89,6 +90,7 @@ function AdminApp() {
         <Route path="/agenda" element={<AgendaPage gateway={gateways.operations} />} />
         <Route path="/tecnicos" element={<TechniciansPage gateway={gateways.operations} />} />
         <Route path="/productos" element={<ProductsPage gateway={gateways.operations} />} />
+        <Route path="/alertas" element={<AlertsPage gateway={gateways.operations} customers={gateways.customers} />} />
         <Route path="/certificados" element={<CertificatesPage gateway={gateways.documents} customers={gateways.customers} operations={gateways.operations} />} />
         <Route path="/configuracion" element={<SettingsPage gateway={gateways.documents} />} />
         <Route path="/usuarios" element={<UsersPage gateway={gateways.users} customers={gateways.customers} operations={gateways.operations} />} />
