@@ -1,5 +1,5 @@
 import type { License, Product, ProductLot, ProductSummary, Technician, TechnicianSummary } from '../domain/operations'
-import type { OrderDetail, OrderStatus, RecurrenceFrequency, ServiceOrder } from '../domain/orders'
+import type { AlertSeverity, AlertStatus, AlertView, Dashboard, OrderDetail, OrderStatus, RecurrenceFrequency, ServiceOrder } from '../domain/orders'
 
 export interface LicenseInput { number: string; issuer: string; issuedOn: string; expiresOn: string }
 
@@ -16,7 +16,7 @@ export interface NewOrderInput {
   products: { productId: string; dose: string }[]
 }
 
-export interface OrderFilter { from?: string; to?: string; status?: OrderStatus | ''; technicianId?: string; unassigned?: boolean }
+export interface OrderFilter { from?: string; to?: string; status?: OrderStatus | ''; technicianId?: string; customerId?: string; unassigned?: boolean }
 
 export interface OperationsGateway {
   technicians(): Promise<TechnicianSummary[]>
@@ -32,4 +32,11 @@ export interface OperationsGateway {
   assign(id: string, data: { technicianId: string | null; date?: string; slotStart?: string; slotEnd?: string }): Promise<ServiceOrder>
   cancel(id: string, reason: string): Promise<ServiceOrder>
   photoUrl(orderId: string, photoId: string): Promise<string>
+  // R4: alertas (HU-ADM-012)
+  alerts(filter: { status?: AlertStatus | ''; severity?: AlertSeverity | ''; customerId?: string }): Promise<AlertView[]>
+  createAlert(input: { customerId: string; siteId: string; customerName: string; siteName: string; severity: AlertSeverity; title: string; description: string }): Promise<AlertView>
+  scheduleCorrectiveVisit(alertId: string, visit: { date: string; slotStart: string; slotEnd: string; technicianId: string | null }): Promise<ServiceOrder>
+  resolveAlert(alertId: string, note: string): Promise<AlertView>
+  // R5: tablero (HU-ADM-015)
+  dashboard(): Promise<Dashboard>
 }

@@ -2,6 +2,7 @@ import QRCode from 'qrcode'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAsync } from '../../../shared/useAsync'
+import { FloorPlan } from './FloorPlan'
 import type { CustomersGateway } from '../../application/ports'
 import {
   allowedStatuses, countByType, STATION_STATUS, STATION_TYPE_LABEL,
@@ -50,6 +51,9 @@ export function StationsPage({ gateway }: { gateway: CustomersGateway }) {
       </div>
 
       {(error || actionError) && <p className="alert alert--error" role="alert">{error ?? actionError}</p>}
+
+      <FloorPlan gateway={gateway} siteId={siteId} stations={stations}
+        onPlace={(s, mapX, mapY) => run(() => gateway.updateStation(s.id, { status: s.status, zone: s.zone, locationDetail: s.locationDetail, mapX, mapY }))} />
 
       <form className="card row" style={{ alignItems: 'flex-end' }} onSubmit={onAdd}>
         <div className="field"><label htmlFor="st-type">Tipo</label>

@@ -3,15 +3,17 @@ import './admin.css'
 
 // Menu del portal (docs/12-ux-ui). Las entradas sin pantalla aun se muestran deshabilitadas con su entrega.
 const MENU: { to: string; label: string; release?: string }[] = [
-  { to: '/dashboard', label: 'Dashboard', release: 'R5' },
+  { to: '/dashboard', label: 'Dashboard' },
   { to: '/clientes', label: 'Clientes' },
   { to: '/ordenes', label: 'Órdenes de servicio' },
   { to: '/agenda', label: 'Agenda' },
   { to: '/tecnicos', label: 'Técnicos' },
   { to: '/productos', label: 'Productos e inventario' },
-  { to: '/certificados', label: 'Reportes y certificados', release: 'R3' },
-  { to: '/alertas', label: 'Alertas', release: 'R4' },
-  { to: '/facturacion', label: 'Facturación', release: 'R4' },
+  { to: '/certificados', label: 'Reportes y certificados' },
+  { to: '/alertas', label: 'Alertas' },
+  { to: '/facturacion', label: 'Facturación' },
+  { to: '/usuarios', label: 'Usuarios y accesos' },
+  { to: '/configuracion', label: 'Configuración' },
 ]
 
 export function AdminLayout({ fullName, onLogout }: { fullName: string; onLogout: () => void }) {

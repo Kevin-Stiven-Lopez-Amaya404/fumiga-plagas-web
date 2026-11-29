@@ -1,12 +1,14 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { formatDate } from '../../../shared/format'
+import { OrderCertificate } from '../../../documents/adapter/in/OrderCertificate'
+import type { DocumentsGateway } from '../../../documents/application/ports'
 import { useAsync } from '../../../shared/useAsync'
 import type { OperationsGateway } from '../../application/ports'
 import { hhmm, inspectionSummary, isPlannable, ORDER_STATUS } from '../../domain/orders'
 
 /** HU-ADM-009: detalle de la orden con el resultado de campo (diseno/export-6/detalle_de_orden_os_2026_125). */
-export function OrderDetailPage({ gateway }: { gateway: OperationsGateway }) {
+export function OrderDetailPage({ gateway, documents }: { gateway: OperationsGateway; documents?: DocumentsGateway }) {
   const { id = '' } = useParams()
   const { data, error, loading, reload } = useAsync(() => gateway.orderDetail(id), [gateway, id])
   const techs = useAsync(() => gateway.technicians(), [gateway])
@@ -40,6 +42,7 @@ export function OrderDetailPage({ gateway }: { gateway: OperationsGateway }) {
         {isPlannable(o) && !cancelling && <button className="btn btn--danger" onClick={() => setCancelling(true)}>Cancelar orden</button>}
       </div>
       {o.status === 'CANCELLED' && <p className="alert alert--error">Cancelada: {o.cancelReason}</p>}
+      {o.status === 'FINALIZED' && documents && <OrderCertificate gateway={documents} orderId={o.id} customerId={o.customerId} />}
       {cancelling && (
         <form className="card row" style={{ alignItems: 'flex-end' }} onSubmit={cancel}>
           <div className="field" style={{ flex: 1 }}><label htmlFor="c-reason">Motivo de la cancelación *</label>

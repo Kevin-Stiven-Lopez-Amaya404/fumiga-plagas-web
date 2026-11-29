@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { formatCop, formatDate } from '../../../shared/format'
 import { useAsync } from '../../../shared/useAsync'
@@ -6,7 +6,8 @@ import type { CustomersGateway } from '../../application/ports'
 import { FREQUENCY_LABEL } from '../../domain/customers'
 
 /** HU-ADM-004: detalle del cliente, sedes, contrato, editar y desactivar (diseno/export-5/detalle_de_cliente). */
-export function CustomerDetailPage({ gateway }: { gateway: CustomersGateway }) {
+/** renderHistory: la composicion (App) agrega el historial de otros servicios sin que customers dependa de ellos. */
+export function CustomerDetailPage({ gateway, renderHistory }: { gateway: CustomersGateway; renderHistory?: (customerId: string) => ReactNode }) {
   const { id = '' } = useParams()
   const { data, error, loading, reload } = useAsync(() => gateway.detail(id), [gateway, id])
   const [actionError, setActionError] = useState<string | null>(null)
@@ -108,6 +109,7 @@ export function CustomerDetailPage({ gateway }: { gateway: CustomersGateway }) {
           </form>
         )}
       </section>
+      {renderHistory?.(customer.id)}
     </>
   )
 }

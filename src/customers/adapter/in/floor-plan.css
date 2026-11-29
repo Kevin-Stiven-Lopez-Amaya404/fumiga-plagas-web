@@ -1,0 +1,12 @@
+.fp { position: relative; border: 1px solid var(--outline-variant); border-radius: 8px; overflow: hidden; background: #fff; user-select: none; }
+.fp img { display: block; width: 100%; height: auto; }
+.fp--placing { cursor: crosshair; outline: 2px dashed var(--primary); outline-offset: 2px; }
+.fp__pin {
+  position: absolute; transform: translate(-50%, -50%); padding: 2px 6px; border-radius: 999px;
+  font: 700 11px/16px Inter, sans-serif; color: #fff; border: 2px solid #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 30%); white-space: nowrap;
+}
+.fp__pin--EC { background: #6b3fa0; }
+.fp__pin--UV { background: #0b6fb8; }
+.fp__pin--TP { background: #a35a00; }
+.fp__pin--warn { border-color: var(--error); }
+.fp__key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; }

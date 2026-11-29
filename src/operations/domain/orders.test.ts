@@ -19,3 +19,21 @@ describe('dominio órdenes (web)', () => {
     expect(inspectionSummary('TP', { cockroaches: 2, ants: 1, spiders: 0, others: 0 })).toBe('3 capturas')
   })
 })
+
+describe('hoursLeft (RN-OPS-13)', () => {
+  it('cuenta las horas al plazo y da negativo si ya venció', async () => {
+    const { hoursLeft } = await import('./orders')
+    const now = Date.parse('2026-11-29T12:00:00Z')
+    const alert = (dueAt: string) => ({ dueAt }) as Parameters<typeof hoursLeft>[0]
+    expect(hoursLeft(alert('2026-11-30T12:00:00Z'), now)).toBe(24)
+    expect(hoursLeft(alert('2026-11-29T09:00:00Z'), now)).toBe(-3)
+  })
+})
+
+describe('inspectionSummary con brecha (RN-OPS-08)', () => {
+  it('agrega la brecha estructural al resumen', async () => {
+    const { inspectionSummary } = await import('./orders')
+    expect(inspectionSummary('TP', { cockroaches: 2, structuralBreach: true })).toBe('2 capturas · brecha estructural')
+    expect(inspectionSummary('TP', { cockroaches: 2, structuralBreach: false })).toBe('2 capturas')
+  })
+})

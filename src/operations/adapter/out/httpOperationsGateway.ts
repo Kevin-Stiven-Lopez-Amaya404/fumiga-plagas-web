@@ -10,12 +10,13 @@ export function httpOperationsGateway(http: Http, token: string): OperationsGate
     registerProduct: (input) => http('/products', { method: 'POST', body: input }),
     addLot: (id, lot) => http(`/products/${id}/lots`, { method: 'POST', body: lot }),
 
-    orders({ from, to, status, technicianId, unassigned }) {
+    orders({ from, to, status, technicianId, customerId, unassigned }) {
       const p = new URLSearchParams()
       if (from) p.set('from', from)
       if (to) p.set('to', to)
       if (status) p.set('status', status)
       if (technicianId) p.set('technicianId', technicianId)
+      if (customerId) p.set('customerId', customerId)
       if (unassigned) p.set('unassigned', 'true')
       return http(`/orders?${p}`)
     },
@@ -29,5 +30,16 @@ export function httpOperationsGateway(http: Http, token: string): OperationsGate
       if (!res.ok) throw new Error('No se pudo cargar la foto')
       return URL.createObjectURL(await res.blob())
     },
+    alerts({ status, severity, customerId }) {
+      const p = new URLSearchParams()
+      if (status) p.set('status', status)
+      if (severity) p.set('severity', severity)
+      if (customerId) p.set('customerId', customerId)
+      return http(`/alerts?${p}`)
+    },
+    createAlert: (input) => http('/alerts', { method: 'POST', body: input }),
+    scheduleCorrectiveVisit: (id, visit) => http(`/alerts/${id}/corrective-visit`, { method: 'POST', body: visit }),
+    resolveAlert: (id, note) => http(`/alerts/${id}/resolve`, { method: 'POST', body: { note } }),
+    dashboard: () => http('/dashboard'),
   }
 }
