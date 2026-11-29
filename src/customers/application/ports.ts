@@ -25,4 +25,7 @@ export interface CustomersGateway {
   stations(siteId: string): Promise<Station[]>
   addStation(siteId: string, data: { type: StationType; zone?: string; locationDetail?: string }): Promise<Station>
   updateStation(id: string, data: { status: StationStatus; zone: string | null; locationDetail: string | null; mapX: number | null; mapY: number | null }): Promise<Station>
+  /** RN-CUS-06: plano de la sede (blob URL, o null si no tiene). */
+  floorPlanUrl(siteId: string): Promise<string | null>
+  uploadFloorPlan(siteId: string, file: File): Promise<void>
 }

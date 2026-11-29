@@ -74,3 +74,9 @@ export function countByType(stations: Station[]): Record<StationType, number> {
 export function allowedStatuses(current: StationStatus): StationStatus[] {
   return current === 'RETIRED' ? ['RETIRED'] : ['ACTIVE', 'DAMAGED', 'MISSING', 'RETIRED']
 }
+
+/** RN-CUS-06: convierte un clic sobre el plano a por mil del ancho y del alto (0 a 1000). */
+export function toMapPoint(box: { left: number; top: number; width: number; height: number }, clientX: number, clientY: number) {
+  const clamp = (v: number) => Math.max(0, Math.min(1000, Math.round(v)))
+  return { mapX: clamp(((clientX - box.left) / box.width) * 1000), mapY: clamp(((clientY - box.top) / box.height) * 1000) }
+}

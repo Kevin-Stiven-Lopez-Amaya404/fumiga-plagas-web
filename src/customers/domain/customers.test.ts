@@ -22,3 +22,12 @@ describe('dominio customers', () => {
     expect(allowedStatuses('DAMAGED')).toContain('ACTIVE')
   })
 })
+
+describe('toMapPoint (RN-CUS-06)', () => {
+  it('convierte el clic a por mil del plano y no se sale de 0..1000', async () => {
+    const { toMapPoint } = await import('./customers')
+    const box = { left: 100, top: 50, width: 400, height: 200 }
+    expect(toMapPoint(box, 300, 150)).toEqual({ mapX: 500, mapY: 500 })
+    expect(toMapPoint(box, 90, 260)).toEqual({ mapX: 0, mapY: 1000 })
+  })
+})

@@ -64,7 +64,7 @@ function AdminApp() {
     if (!session) return null
     const http = createHttp(session.accessToken, logout)
     return {
-      customers: httpCustomersGateway(http),
+      customers: httpCustomersGateway(http, session.accessToken),
       operations: httpOperationsGateway(http, session.accessToken),
       documents: httpDocumentsGateway(http, session.accessToken),
       users: httpUsersGateway(http),
