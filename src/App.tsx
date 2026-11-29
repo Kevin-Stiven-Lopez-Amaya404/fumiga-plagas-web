@@ -5,6 +5,10 @@ import { CustomersPage } from './customers/adapter/in/CustomersPage'
 import { NewCustomerPage } from './customers/adapter/in/NewCustomerPage'
 import { StationsPage } from './customers/adapter/in/StationsPage'
 import { httpCustomersGateway } from './customers/adapter/out/httpCustomersGateway'
+import { CertificatesPage } from './documents/adapter/in/CertificatesPage'
+import { SettingsPage } from './documents/adapter/in/SettingsPage'
+import { VerifyPage } from './documents/adapter/in/VerifyPage'
+import { httpDocumentsGateway, httpPublicVerifier } from './documents/adapter/out/httpDocumentsGateway'
 import { LoginPage } from './iam/adapter/in/LoginPage'
 import { httpAuthGateway } from './iam/adapter/out/httpAuthGateway'
 import { isExpired, type Session } from './iam/domain/session'
@@ -27,6 +31,18 @@ function loadSession(): Session | null {
 }
 
 export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        {/* HU-PUB-001: el QR del certificado abre esta pagina, sin iniciar sesion */}
+        <Route path="/verificar/:code" element={<VerifyPage verifier={httpPublicVerifier} />} />
+        <Route path="*" element={<AdminApp />} />
+      </Routes>
+    </BrowserRouter>
+  )
+}
+
+function AdminApp() {
   const [session, setSession] = useState<Session | null>(loadSession)
 
   const logout = useCallback(() => {
@@ -38,7 +54,11 @@ export default function App() {
   const gateways = useMemo(() => {
     if (!session) return null
     const http = createHttp(session.accessToken, logout)
-    return { customers: httpCustomersGateway(http), operations: httpOperationsGateway(http, session.accessToken) }
+    return {
+      customers: httpCustomersGateway(http),
+      operations: httpOperationsGateway(http, session.accessToken),
+      documents: httpDocumentsGateway(http, session.accessToken),
+    }
   }, [session, logout])
 
   function onLogin(s: Session) {
@@ -49,22 +69,22 @@ export default function App() {
   if (!session || !gateways) return <LoginPage gateway={httpAuthGateway} onLogin={onLogin} />
 
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<AdminLayout fullName={session.fullName} onLogout={logout} />}>
-          <Route path="/clientes" element={<CustomersPage gateway={gateways.customers} />} />
-          <Route path="/clientes/nuevo" element={<NewCustomerPage gateway={gateways.customers} />} />
-          <Route path="/clientes/:id" element={<CustomerDetailPage gateway={gateways.customers} />} />
-          <Route path="/sedes/:siteId/estaciones" element={<StationsPage gateway={gateways.customers} />} />
-          <Route path="/ordenes" element={<OrdersPage gateway={gateways.operations} />} />
-          <Route path="/ordenes/nueva" element={<NewOrderPage gateway={gateways.operations} customers={gateways.customers} />} />
-          <Route path="/ordenes/:id" element={<OrderDetailPage gateway={gateways.operations} />} />
-          <Route path="/agenda" element={<AgendaPage gateway={gateways.operations} />} />
-          <Route path="/tecnicos" element={<TechniciansPage gateway={gateways.operations} />} />
-          <Route path="/productos" element={<ProductsPage gateway={gateways.operations} />} />
-          <Route path="*" element={<Navigate to="/agenda" replace />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <Routes>
+      <Route element={<AdminLayout fullName={session.fullName} onLogout={logout} />}>
+        <Route path="/clientes" element={<CustomersPage gateway={gateways.customers} />} />
+        <Route path="/clientes/nuevo" element={<NewCustomerPage gateway={gateways.customers} />} />
+        <Route path="/clientes/:id" element={<CustomerDetailPage gateway={gateways.customers} />} />
+        <Route path="/sedes/:siteId/estaciones" element={<StationsPage gateway={gateways.customers} />} />
+        <Route path="/ordenes" element={<OrdersPage gateway={gateways.operations} />} />
+        <Route path="/ordenes/nueva" element={<NewOrderPage gateway={gateways.operations} customers={gateways.customers} />} />
+        <Route path="/ordenes/:id" element={<OrderDetailPage gateway={gateways.operations} documents={gateways.documents} />} />
+        <Route path="/agenda" element={<AgendaPage gateway={gateways.operations} />} />
+        <Route path="/tecnicos" element={<TechniciansPage gateway={gateways.operations} />} />
+        <Route path="/productos" element={<ProductsPage gateway={gateways.operations} />} />
+        <Route path="/certificados" element={<CertificatesPage gateway={gateways.documents} customers={gateways.customers} operations={gateways.operations} />} />
+        <Route path="/configuracion" element={<SettingsPage gateway={gateways.documents} />} />
+        <Route path="*" element={<Navigate to="/agenda" replace />} />
+      </Route>
+    </Routes>
   )
 }

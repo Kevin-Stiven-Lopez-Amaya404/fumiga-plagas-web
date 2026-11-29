@@ -9,9 +9,10 @@ const MENU: { to: string; label: string; release?: string }[] = [
   { to: '/agenda', label: 'Agenda' },
   { to: '/tecnicos', label: 'Técnicos' },
   { to: '/productos', label: 'Productos e inventario' },
-  { to: '/certificados', label: 'Reportes y certificados', release: 'R3' },
+  { to: '/certificados', label: 'Reportes y certificados' },
   { to: '/alertas', label: 'Alertas', release: 'R4' },
   { to: '/facturacion', label: 'Facturación', release: 'R4' },
+  { to: '/configuracion', label: 'Configuración' },
 ]
 
 export function AdminLayout({ fullName, onLogout }: { fullName: string; onLogout: () => void }) {
