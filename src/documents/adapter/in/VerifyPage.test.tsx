@@ -7,7 +7,7 @@ import { expiresSoon, type CertificateView, type PublicVerification } from '../.
 import { VerifyPage } from './VerifyPage'
 
 const verification = (validity: PublicVerification['validity'], revokedReason: string | null = null): PublicVerification => ({
-  number: 'FP-2026-000001', validity, revokedReason, customerName: 'Empresa Ejemplo S.A.', siteName: 'Sede Norte',
+  number: 'CERT-2026-0001', validity, revokedReason, customerName: 'Empresa Ejemplo S.A.', siteName: 'Sede Norte',
   siteAddress: 'Autopista Norte Km 19', serviceDate: '2026-11-29', validUntil: '2027-05-28', serviceType: 'Control integrado',
   companyName: 'Fumiga Plagas S.A.S.', companyNit: '901.884.210-9', technicalLead: 'Ing. Mauricio Restrepo',
 })

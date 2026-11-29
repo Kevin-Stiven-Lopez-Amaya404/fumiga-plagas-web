@@ -90,10 +90,10 @@ export function inspectionSummary(type: 'EC' | 'UV' | 'TP', data: Record<string,
   return type === 'UV' ? `${total} capturas · ${lamp[String(data.lampStatus)] ?? data.lampStatus}` : `${total} capturas`
 }
 
-// ---------- HU-ADM-012: alertas (RN-OPS-09) ----------
+// ---------- HU-ADM-012: alertas (RN-OPS-08) ----------
 export type AlertSeverity = 'HIGH' | 'MEDIUM' | 'LOW'
 export type AlertStatus = 'OPEN' | 'SCHEDULED' | 'RESOLVED'
-export type AlertType = 'RODENT_CAPTURED' | 'HIGH_CAPTURES' | 'STATION_DAMAGED' | 'STATION_MISSING' | 'LAMP_FAILURE'
+export type AlertType = 'RODENT_CAPTURED' | 'HIGH_BAIT_CONSUMPTION' | 'HIGH_CAPTURES' | 'STATION_DAMAGED' | 'STATION_MISSING' | 'LAMP_FAILURE'
   | 'STATION_NOT_INSPECTED' | 'MANUAL' | 'CUSTOMER_REQUEST'
 
 export interface Alert {
@@ -133,7 +133,7 @@ export const ALERT_STATUS: Record<AlertStatus, { label: string; chip: string }> 
 }
 
 export const ALERT_TYPE: Record<AlertType, string> = {
-  RODENT_CAPTURED: 'Roedor capturado', HIGH_CAPTURES: 'Capturas altas', STATION_DAMAGED: 'Estación dañada',
+  RODENT_CAPTURED: 'Roedor capturado', HIGH_BAIT_CONSUMPTION: 'Consumo alto de cebo', HIGH_CAPTURES: 'Capturas altas', STATION_DAMAGED: 'Estación dañada',
   STATION_MISSING: 'Estación faltante', LAMP_FAILURE: 'Lámpara UV', STATION_NOT_INSPECTED: 'Sin inspeccionar',
   MANUAL: 'Manual', CUSTOMER_REQUEST: 'Solicitud del cliente',
 }

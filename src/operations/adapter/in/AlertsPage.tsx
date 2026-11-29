@@ -8,7 +8,7 @@ import { ALERT_STATUS, ALERT_TYPE, hoursLeft, SEVERITY, type AlertSeverity, type
 
 const when = new Intl.DateTimeFormat('es-CO', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
 
-/** HU-ADM-012: alertas automaticas (RN-OPS-09) y manuales, con plazo segun severidad y visita correctiva. */
+/** HU-ADM-012: alertas automaticas (RN-OPS-08) y manuales, con plazo segun severidad y visita correctiva. */
 export function AlertsPage({ gateway, customers }: { gateway: OperationsGateway; customers: CustomersGateway }) {
   const [filter, setFilter] = useState<{ status: AlertStatus | ''; severity: AlertSeverity | ''; customerId: string }>({ status: '', severity: '', customerId: '' })
   const alerts = useAsync(() => gateway.alerts(filter), [gateway, filter])
@@ -34,7 +34,7 @@ export function AlertsPage({ gateway, customers }: { gateway: OperationsGateway;
       <div className="page-head">
         <div>
           <h1>Alertas</h1>
-          <p>{open.length} abiertas · {high} de severidad alta · {overdue} fuera de plazo. Se crean solas al cerrar cada servicio (RN-OPS-09).</p>
+          <p>{open.length} abiertas · {high} de severidad alta · {overdue} fuera de plazo. Se crean solas al cerrar cada servicio (RN-OPS-08).</p>
         </div>
         <button className="btn" onClick={() => setCreating(!creating)}>{creating ? 'Cerrar' : '+ Alerta manual'}</button>
       </div>

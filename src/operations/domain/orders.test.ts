@@ -20,7 +20,7 @@ describe('dominio órdenes (web)', () => {
   })
 })
 
-describe('hoursLeft (RN-OPS-09)', () => {
+describe('hoursLeft (RN-OPS-13)', () => {
   it('cuenta las horas al plazo y da negativo si ya venció', async () => {
     const { hoursLeft } = await import('./orders')
     const now = Date.parse('2026-11-29T12:00:00Z')
