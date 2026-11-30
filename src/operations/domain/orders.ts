@@ -163,3 +163,9 @@ export interface Dashboard {
   lowStockProducts: number
   captures: { month: string; insects: number; rodents: number }[]
 }
+
+/** Seguimiento en vivo (operations GET /orders/tracking): tecnicos en camino o en una sede ahora. */
+export interface TrackingPosition {
+  orderId: string; orderCode: string; status: 'EN_ROUTE' | 'IN_PROGRESS'; technicianName: string; customerName: string
+  siteName: string; siteAddress: string; lat: number; lng: number; accuracyM: number | null; recordedAt: string
+}

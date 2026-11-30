@@ -13,3 +13,13 @@
 .dash-chart__tiptext { font: 11px Inter, sans-serif; fill: #c6d2dd; }
 .dash-chart__tipvalue { font: 600 12px Inter, sans-serif; fill: #fff; }
 @media (prefers-color-scheme: dark) { .dash-chart__grid { stroke: #22324a; } }
+
+/* Mapa de tecnicos en ruta (OpenStreetMap) */
+.osm { position: relative; overflow: hidden; border-radius: 12px; background: #dfe6ee; }
+.osm__tile { position: absolute; width: 256px; height: 256px; user-select: none; }
+.osm__marker { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 35%); }
+.osm__marker--route { background: var(--primary); }
+.osm__marker--site { background: var(--accent); }
+.osm__credit { position: absolute; right: 4px; bottom: 2px; font-size: 11px; background: rgb(255 255 255 / 85%); padding: 0 4px; }
+.track-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.track-list li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }

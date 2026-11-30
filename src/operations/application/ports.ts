@@ -1,5 +1,5 @@
 import type { License, Product, ProductLot, ProductSummary, Technician, TechnicianSummary } from '../domain/operations'
-import type { AlertSeverity, AlertStatus, AlertView, Dashboard, OrderDetail, OrderStatus, RecurrenceFrequency, ServiceOrder } from '../domain/orders'
+import type { AlertSeverity, AlertStatus, AlertView, Dashboard, TrackingPosition, OrderDetail, OrderStatus, RecurrenceFrequency, ServiceOrder } from '../domain/orders'
 
 export interface LicenseInput { number: string; issuer: string; issuedOn: string; expiresOn: string }
 
@@ -39,4 +39,6 @@ export interface OperationsGateway {
   resolveAlert(alertId: string, note: string): Promise<AlertView>
   // R5: tablero (HU-ADM-015)
   dashboard(): Promise<Dashboard>
+  /** Tecnicos en camino o en una sede (solo durante la visita). */
+  tracking(): Promise<TrackingPosition[]>
 }
