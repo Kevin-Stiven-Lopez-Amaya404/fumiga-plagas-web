@@ -56,11 +56,12 @@ export function DashboardPage({ operations, documents, billing }: {
         <div className="card">
           <h2>Técnicos hoy</h2>
           <table className="table">
-            <thead><tr><th>Técnico</th><th>Órdenes</th><th>Finalizadas</th></tr></thead>
+            <thead><tr><th>Técnico</th><th>Órdenes</th><th>Finalizadas</th><th title="Promedio de las calificaciones de los clientes, últimos 90 días">Calificación</th></tr></thead>
             <tbody>
               {d?.technicians.map((t) => (
                 <tr key={t.code}><td>{t.fullName} <span className="muted">({t.code})</span></td><td>{t.orders}</td>
-                  <td>{t.orders ? <span className={`chip ${t.finalized === t.orders ? 'chip--ok' : 'chip--warn'}`}>{t.finalized} de {t.orders}</span> : <span className="muted">Libre</span>}</td></tr>
+                  <td>{t.orders ? <span className={`chip ${t.finalized === t.orders ? 'chip--ok' : 'chip--warn'}`}>{t.finalized} de {t.orders}</span> : <span className="muted">Libre</span>}</td>
+                  <td>{t.rating != null ? <span aria-label={`${t.rating} de 5 estrellas`}>★ {t.rating.toFixed(1)} <span className="muted">({t.ratings})</span></span> : <span className="muted">Sin calificar</span>}</td></tr>
               ))}
             </tbody>
           </table>
