@@ -37,12 +37,12 @@ export function AccountLinkPage({ gateway }: { gateway: AccountGateway }) {
       <section className="login__brand" aria-hidden="true">
         <p className="login__badge">{invite ? 'Bienvenida' : 'Recuperar acceso'}</p>
         <h1>{invite ? 'Activa tu cuenta' : 'Elige una clave nueva'}</h1>
-        <p>Tu clave es personal: no la compartas. Fumiga Plagas nunca te la pedirá por correo ni por teléfono.</p>
+        <p>Tu clave es personal: no la compartas. Fumiplagas Institucionales nunca te la pedirá por correo ni por teléfono.</p>
       </section>
       <section className="login__panel">
         <div className="login__logo">
           <img className="login__mark" src="/logo.png" alt="" />
-          <div><strong>{invite ? 'Crea tu clave' : 'Cambia tu clave'}</strong><small>{link.data?.fullName ?? 'Fumiga Plagas'}</small></div>
+          <div><strong>{invite ? 'Crea tu clave' : 'Cambia tu clave'}</strong><small>{link.data?.fullName ?? 'Fumiplagas Institucionales'}</small></div>
         </div>
 
         {link.loading && <p>Revisando el enlace…</p>}
@@ -71,7 +71,7 @@ export function AccountLinkPage({ gateway }: { gateway: AccountGateway }) {
             <button type="submit" disabled={saving || !next || !!problem || next !== confirm}>{saving ? 'Guardando…' : invite ? 'Activar mi cuenta' : 'Guardar clave'}</button>
           </form>
         )}
-        <p className="login__foot">© 2026 Fumiga Plagas S.A.S.</p>
+        <p className="login__foot">© 2026 Fumiplagas Institucionales</p>
       </section>
     </main>
   )
