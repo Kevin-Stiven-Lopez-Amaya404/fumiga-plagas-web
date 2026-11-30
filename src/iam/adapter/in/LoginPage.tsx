@@ -76,7 +76,7 @@ export function LoginPage({ gateway, onLogin, account }: { gateway: AuthGateway;
           </button>
           {account && <p className="login__hint"><a href="#" onClick={(e) => { e.preventDefault(); setForgot('ask') }}>¿Olvidaste tu clave?</a></p>}
         </form>}
-        <p className="login__foot">© 2026 Fumiga Plagas S.A.S.</p>
+        <p className="login__foot">© 2026 Fumiplagas Institucionales</p>
       </section>
     </main>
   )
