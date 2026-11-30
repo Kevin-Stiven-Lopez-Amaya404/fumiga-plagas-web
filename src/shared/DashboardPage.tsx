@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { BillingGateway } from '../billing/application/ports'
 import { monthLabel, totals } from '../billing/domain/billing'
@@ -7,6 +7,7 @@ import { expiresSoon } from '../documents/domain/documents'
 import type { OperationsGateway } from '../operations/application/ports'
 import type { Dashboard } from '../operations/domain/orders'
 import { formatCop, formatDate } from './format'
+import { OsmMap } from './OsmMap'
 import { useAsync } from './useAsync'
 import './dashboard.css'
 
@@ -49,6 +50,8 @@ export function DashboardPage({ operations, documents, billing }: {
           hint={invoices.error ? 'billing no responde' : money ? `vencido ${formatCop(money.overdue)}` : ''} to="/facturacion" tone={money?.overdue ? 'bad' : undefined} />
       </section>
 
+      <OnRoute operations={operations} />
+
       <div className="grid2">
         <div className="card">
           <h2>Técnicos hoy</h2>
@@ -81,6 +84,42 @@ export function DashboardPage({ operations, documents, billing }: {
 
       {d && <CapturesChart data={lastSixMonths(month, d.captures)} />}
     </>
+  )
+}
+
+/** Seguimiento en vivo: tecnicos en camino o en una sede (la app del tecnico envia su posicion solo durante la visita). */
+function OnRoute({ operations }: { operations: OperationsGateway }) {
+  const [tick, setTick] = useState(0)
+  useEffect(() => {
+    const id = setInterval(() => setTick((n) => n + 1), 30_000)
+    return () => clearInterval(id)
+  }, [])
+  const live = useAsync(() => operations.tracking(), [operations, tick])
+  const list = live.data ?? []
+  const ago = (iso: string) => Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60_000))
+
+  return (
+    <div className="card">
+      <h2 style={{ margin: 0 }}>Técnicos en ruta ahora</h2>
+      <span className="muted">Se actualiza cada 30 s · solo mientras la orden va en camino o está en ejecución</span>
+      {live.error && <p className="alert alert--error" role="alert">{live.error}</p>}
+      {live.data && list.length === 0 && <p className="muted">Ningún técnico está compartiendo su ubicación en este momento.</p>}
+      {list.length > 0 && <>
+        <OsmMap markers={list.map((p) => ({ id: p.orderId, lat: p.lat, lng: p.lng,
+          label: `${p.technicianName} · ${p.status === 'EN_ROUTE' ? 'en camino a' : 'en'} ${p.customerName} (${p.siteName})`,
+          tone: p.status === 'EN_ROUTE' ? 'route' : 'site' }))} />
+        <ul className="track-list">
+          {list.map((p) => (
+            <li key={p.orderId}>
+              <span className={`chip ${p.status === 'EN_ROUTE' ? 'chip--warn' : 'chip--ok'}`}>{p.status === 'EN_ROUTE' ? 'En camino' : 'En la sede'}</span>
+              <strong>{p.technicianName}</strong> → {p.customerName} · {p.siteName}
+              <Link to={`/ordenes/${p.orderId}`}>{p.orderCode}</Link>
+              <span className="muted">hace {ago(p.recordedAt)} min</span>
+            </li>
+          ))}
+        </ul>
+      </>}
+    </div>
   )
 }
 
