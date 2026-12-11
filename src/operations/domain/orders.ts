@@ -153,7 +153,8 @@ export function hoursLeft(a: Alert, now: number = Date.now()): number {
 export interface Dashboard {
   today: string
   todayByStatus: Partial<Record<OrderStatus, number>>
-  technicians: { code: string; fullName: string; orders: number; finalized: number }[]
+  /** rating: promedio de calificaciones de clientes, últimos 90 días (null si no tiene) */
+  technicians: { code: string; fullName: string; orders: number; finalized: number; rating?: number | null; ratings?: number }[]
   unassignedUpcoming: number
   monthScheduled: number
   monthFinalized: number
