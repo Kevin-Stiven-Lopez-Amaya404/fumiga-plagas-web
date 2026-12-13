@@ -27,8 +27,11 @@ export interface OrderDetail {
   order: ServiceOrder
   inspections: { id: string; stationId: string; stationType: 'EC' | 'UV' | 'TP'; data: Record<string, number | boolean | string>; observation: string | null; recordedAt: string }[]
   skippedStations: Record<string, string>
-  applications: { id: string; productName: string; registryNumber: string; lotNumber: string; quantity: number; unit: string; area: string | null }[]
-  signatures: { signer: 'TECHNICIAN' | 'CUSTOMER'; signerName: string; svgPath: string; signedAt: string }[]
+  applications: { id: string; productName: string; activeIngredient: string | null; registryNumber: string; lotNumber: string; quantity: number; unit: string
+    area: string | null; targetPest: string | null; method: string | null; controlType: 'CHEMICAL' | 'PHYSICAL' | null }[]
+  signatures: { signer: 'TECHNICIAN' | 'CUSTOMER'; signerName: string; signerDocument?: string | null; svgPath: string; signedAt: string }[]
+  /** FMP-SST-F-037: percepción de infestación y hallazgos generales (órdenes viejas: vacío). */
+  visit?: { infestationLevel: string | null; findings: string | null; startedAt: string | null; finalizedAt: string | null }
   photos: { id: string; stationId: string | null; takenAt: string }[]
   missingToFinalize: string[]
 }
@@ -45,9 +48,9 @@ export const RECURRENCE_LABEL: Record<RecurrenceFrequency, string> = {
   ONCE: 'Única', WEEKLY: 'Semanal', BIWEEKLY: 'Quincenal', MONTHLY: 'Mensual',
 }
 
-export const SERVICE_TYPES = [
-  'Control integral de roedores', 'Control de voladores', 'Control de rastreros', 'Fumigación general', 'Desinfección ambiental',
-]
+// Casillas "TIPO DE SERVICIO REQUERIDO" del formato FMP-SST-F-037; la orden guarda las marcadas separadas por coma.
+export const SERVICE_TYPES = ['Control general', 'Desinsectación', 'Lavado y desinfección de tanques', 'Desratización', 'Poda y jardinería']
+export const INFESTATION_LABEL: Record<string, string> = { HIGH: 'Alta', MEDIUM: 'Media', LOW: 'Baja', NONE: 'Sin evidencia' }
 
 /** "09:00:00" -> "09:00" (RNF-02: 24 h). */
 export function hhmm(time: string): string {
@@ -85,15 +88,27 @@ export function inspectionSummary(type: 'EC' | 'UV' | 'TP', data: Record<string,
 
 function baseSummary(type: 'EC' | 'UV' | 'TP', data: Record<string, number | boolean | string>): string {
   if (type === 'EC') {
-    const status: Record<string, string> = { GOOD: 'buena', DAMAGED: 'dañada', MISSING: 'faltante', REPLACED: 'reemplazada' }
-    return [`Cebo ${data.baitConsumptionPct}%`, data.rodentCaptured ? 'roedor capturado' : null,
+    const status: Record<string, string> = { GOOD: 'buena', LOOSE: 'suelta', DAMAGED: 'dañada', MISSING: 'faltante', REPLACED: 'reemplazada' }
+    // FMP-SST-F-036: con peso se muestra "5 → 2 g (60%)"; las órdenes viejas solo traen el %
+    const bait = data.baitFinalG !== undefined ? `Cebo ${data.baitInitialG} → ${data.baitFinalG} g (${data.baitConsumptionPct}%)` : `Cebo ${data.baitConsumptionPct}%`
+    return [bait, data.rodenticide ? String(data.rodenticide) : null, EVIDENCE_LABEL[String(data.evidence)] ?? (data.rodentCaptured ? 'roedor capturado' : null),
       data.baitReplaced ? 'cebo repuesto' : null, `estación ${status[String(data.stationStatus)] ?? data.stationStatus}`]
       .filter(Boolean).join(' · ')
   }
-  const keys = type === 'UV' ? ['flies', 'mosquitoes', 'moths', 'wasps', 'others'] : ['cockroaches', 'ants', 'spiders', 'others']
-  const total = keys.reduce((sum, k) => sum + Number(data[k] ?? 0), 0)
-  const lamp: Record<string, string> = { OK: 'lámpara OK', TUBE_BROKEN: 'tubo fundido', NEEDS_CLEANING: 'requiere limpieza', BALLAST_FAILING: 'balastro fallando' }
-  return type === 'UV' ? `${total} capturas · ${lamp[String(data.lampStatus)] ?? data.lampStatus}` : `${total} capturas`
+  const counters = type === 'UV' ? UV_SPECIES : TP_SPECIES
+  const total = Object.keys(counters).reduce((sum, k) => sum + Number(data[k] ?? 0), 0)
+  if (type === 'TP') return `${total} capturas`
+  // FMP-SST-F-034: detalle por especie (el rango lo calcula el servidor para la gráfica)
+  const detail = Object.entries(counters).filter(([k]) => Number(data[k] ?? 0) > 0).map(([k, label]) => `${label} ${data[k]}`).join(', ')
+  return [`${total} capturas${data.catchRange !== undefined ? ` (${data.catchRange})` : ''}`, detail || null,
+    data.unitCleaned ? 'unidad limpiada' : null, LAMP_LABEL[String(data.lampStatus)] ?? data.lampStatus].filter(Boolean).join(' · ')
+}
+
+const UV_SPECIES: Record<string, string> = { flies: 'moscas', mosquitoes: 'zancudos', midges: 'mosquitos', moths: 'polillas', wasps: 'avispas', others: 'otros' }
+const TP_SPECIES: Record<string, string> = { cockroaches: 'cucarachas', ants: 'hormigas', spiders: 'arañas', others: 'otros' }
+const LAMP_LABEL: Record<string, string> = { OK: 'lámpara OK', TUBE_BROKEN: 'tubo fundido', NEEDS_CLEANING: 'requiere limpieza', BALLAST_FAILING: 'balastro fallando' }
+const EVIDENCE_LABEL: Record<string, string | null> = {
+  NONE: null, ALIVE: 'roedor capturado vivo', DEAD: 'roedor capturado muerto', TRACES: 'rastros o excremento', GNAWED: 'cebo roído',
 }
 
 // ---------- HU-ADM-012: alertas (RN-OPS-08) ----------
@@ -163,6 +178,8 @@ export interface Dashboard {
   licenses: { code: string; fullName: string; expiresOn: string; expired: boolean }[]
   lowStockProducts: number
   captures: { month: string; insects: number; rodents: number }[]
+  /** Lámparas UV del mes por rango de capturas (cliente 2026-12-12) */
+  uvRanges?: { range: string; lamps: number }[]
 }
 
 /** Seguimiento en vivo (operations GET /orders/tracking): tecnicos en camino o en una sede ahora. */

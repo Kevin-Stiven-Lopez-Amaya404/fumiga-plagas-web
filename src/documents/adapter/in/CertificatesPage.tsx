@@ -26,13 +26,13 @@ export function CertificatesPage({ gateway, customers, operations }: {
   const valid = certs.data?.filter((c) => c.validity === 'VALID').length ?? 0
   const soon = certs.data?.filter((c) => expiresSoon(c)).length ?? 0
 
-  async function openPdf(c: CertificateView, download = false) {
+  async function openPdf(c: CertificateView, download = false, kind: 'certificate' | 'forms' = 'certificate') {
     const r = await attempt(async () => {
-      const url = await gateway.pdfUrl(c.id)
+      const url = await gateway.pdfUrl(c.id, kind)
       if (download) {
         const a = document.createElement('a')
         a.href = url
-        a.download = `certificado-${c.number}.pdf`
+        a.download = kind === 'forms' ? `formatos-${c.orderCode}.pdf` : `certificado-${c.number}.pdf`
         a.click()
       } else {
         window.open(url, '_blank', 'noopener')
@@ -127,6 +127,7 @@ export function CertificatesPage({ gateway, customers, operations }: {
                   <div className="row" style={{ flexWrap: 'nowrap', gap: 6 }}>
                     <button className="btn btn--ghost btn--sm" onClick={() => void openPdf(c)}>PDF</button>
                     <button className="btn btn--ghost btn--sm" onClick={() => void openPdf(c, true)}>Descargar</button>
+                    <button className="btn btn--ghost btn--sm" title="Formatos FMP-SST-F-037, 036 y 034" onClick={() => void openPdf(c, false, 'forms')}>Formatos</button>
                     <a className="btn btn--ghost btn--sm" href={c.verificationUrl} target="_blank" rel="noreferrer">Verificar</a>
                     {c.validity !== 'REVOKED' && <button className="btn btn--ghost btn--sm" onClick={() => setRevoking(c)}>Anular</button>}
                   </div>

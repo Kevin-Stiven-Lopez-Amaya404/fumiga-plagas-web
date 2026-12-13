@@ -12,9 +12,9 @@ export function httpDocumentsGateway(http: Http, token: string): DocumentsGatewa
       return http(`/certificates?${p}`)
     },
     certificate: (id) => http(`/certificates/${id}`),
-    async pdfUrl(id) {
-      const res = await fetch(`/api/v1/certificates/${id}/pdf`, { headers: { Authorization: `Bearer ${token}` } })
-      if (!res.ok) throw new Error('No se pudo descargar el PDF del certificado')
+    async pdfUrl(id, kind = 'certificate') {
+      const res = await fetch(`/api/v1/certificates/${id}/${kind === 'forms' ? 'forms' : 'pdf'}`, { headers: { Authorization: `Bearer ${token}` } })
+      if (!res.ok) throw new Error(kind === 'forms' ? 'No se pudieron descargar los formatos' : 'No se pudo descargar el PDF del certificado')
       return URL.createObjectURL(await res.blob())
     },
     issue: (orderId) => http('/certificates/issue', { method: 'POST', body: { orderId } }),

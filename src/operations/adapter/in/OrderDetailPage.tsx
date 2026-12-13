@@ -5,7 +5,7 @@ import { OrderCertificate } from '../../../documents/adapter/in/OrderCertificate
 import type { DocumentsGateway } from '../../../documents/application/ports'
 import { useAsync } from '../../../shared/useAsync'
 import type { OperationsGateway } from '../../application/ports'
-import { hhmm, inspectionSummary, isPlannable, ORDER_STATUS } from '../../domain/orders'
+import { INFESTATION_LABEL, hhmm, inspectionSummary, isPlannable, ORDER_STATUS } from '../../domain/orders'
 
 /** HU-ADM-009: detalle de la orden con el resultado de campo (diseno/export-6/detalle_de_orden_os_2026_125). */
 export function OrderDetailPage({ gateway, documents }: { gateway: OperationsGateway; documents?: DocumentsGateway }) {
@@ -19,7 +19,7 @@ export function OrderDetailPage({ gateway, documents }: { gateway: OperationsGat
   if (loading && !data) return <p className="muted">Cargando…</p>
   if (error || !data) return <p className="alert alert--error" role="alert">{error ?? 'Orden no encontrada'}</p>
 
-  const { order: o, inspections, skippedStations, applications, signatures, photos, missingToFinalize } = data
+  const { order: o, inspections, skippedStations, applications, signatures, photos, missingToFinalize, visit: findings } = data
   const byStation = new Map(inspections.map((i) => [i.stationId, i]))
   const tech = techs.data?.find((t) => t.technician.id === o.technicianId)?.technician
   const done = inspections.length + Object.keys(skippedStations).length
@@ -90,9 +90,12 @@ export function OrderDetailPage({ gateway, documents }: { gateway: OperationsGat
         <section className="card">
           <h2>Productos aplicados (RN-OPS-07)</h2>
           {applications.length === 0 ? <p className="muted">Sin aplicaciones registradas.</p> : (
-            <table className="table"><thead><tr><th>Producto</th><th>Lote</th><th>Cantidad</th><th>Área</th></tr></thead>
+            <table className="table"><thead><tr><th>Producto</th><th>Lote</th><th>Dosis</th><th>Organismo · método</th><th>Sitio</th></tr></thead>
               <tbody>{applications.map((a) => (
-                <tr key={a.id}><td>{a.productName}<br /><span className="muted">{a.registryNumber}</span></td><td>{a.lotNumber}</td><td>{a.quantity} {a.unit}</td><td>{a.area ?? '—'}</td></tr>
+                <tr key={a.id}><td>{a.productName}<br /><span className="muted">{[a.activeIngredient, a.registryNumber].filter(Boolean).join(' · ')}</span></td>
+                  <td>{a.lotNumber}</td><td>{a.quantity} {a.unit}</td>
+                  <td>{[a.targetPest, a.method, a.controlType && (a.controlType === 'CHEMICAL' ? 'químico' : 'físico')].filter(Boolean).join(' · ') || '—'}</td>
+                  <td>{a.area ?? '—'}</td></tr>
               ))}</tbody></table>
           )}
           {o.plannedProducts.length > 0 && <p className="muted">Previstos: {o.plannedProducts.map((p) => `${p.name}${p.dose ? ` (${p.dose})` : ''}`).join(', ')}</p>}
@@ -107,12 +110,19 @@ export function OrderDetailPage({ gateway, documents }: { gateway: OperationsGat
                      role="img" aria-label={`Firma de ${s.signerName}`}>
                   <path d={s.svgPath} fill="none" stroke="#141d23" strokeWidth="2" strokeLinecap="round" />
                 </svg>
-                <figcaption><strong>{s.signerName}</strong><br /><span className="muted">{s.signer === 'TECHNICIAN' ? 'Técnico' : 'Cliente'}</span></figcaption>
+                <figcaption><strong>{s.signerName}</strong>{s.signerDocument && <> · CC {s.signerDocument}</>}<br /><span className="muted">{s.signer === 'TECHNICIAN' ? 'Técnico' : 'Cliente'}</span></figcaption>
               </figure>
             ))}
           </div>
         </section>
       </div>
+
+      {findings?.infestationLevel && (
+        <section className="card">
+          <h2>Percepción de infestación: {INFESTATION_LABEL[findings.infestationLevel] ?? findings.infestationLevel}</h2>
+          <p>{findings.findings ?? <span className="muted">Sin hallazgos escritos.</span>}</p>
+        </section>
+      )}
 
       <section className="card">
         <h2>Evidencias fotográficas ({photos.length})</h2>

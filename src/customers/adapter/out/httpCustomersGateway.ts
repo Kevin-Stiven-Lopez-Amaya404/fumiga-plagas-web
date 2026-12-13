@@ -20,6 +20,7 @@ export function httpCustomersGateway(http: Http, token = ''): CustomersGateway {
     plans: () => http('/plans'),
     stations: (siteId) => http(`/sites/${siteId}/stations`),
     addStation: (siteId, data) => http(`/sites/${siteId}/stations`, { method: 'POST', body: data }),
+    addStations: (siteId, data) => http(`/sites/${siteId}/stations/batch`, { method: 'POST', body: data }),
     updateStation: (id, data) => http(`/stations/${id}`, { method: 'PATCH', body: data }),
     // RN-CUS-06: plano de la sede. <img> no envia el JWT: se descarga y se muestra como blob URL (null si no hay plano).
     async floorPlanUrl(siteId) {
