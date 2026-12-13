@@ -84,6 +84,7 @@ export function DashboardPage({ operations, documents, billing }: {
       </div>
 
       {d && <CapturesChart data={lastSixMonths(month, d.captures)} />}
+      {d?.uvRanges?.some((r) => r.lamps > 0) && <RangesChart data={d.uvRanges} />}
     </>
   )
 }
@@ -141,6 +142,26 @@ function Tile({ label, value, hint, to, tone }: { label: string; value: string |
       <strong className="dash-tile__value">{value}</strong>
       <span className="muted">{hint}</span>
     </Link>
+  )
+}
+
+/** Cliente 2026-12-12: cuántas lámparas cayeron en cada rango de capturas este mes (barras horizontales con su número). */
+export function RangesChart({ data }: { data: NonNullable<Dashboard['uvRanges']> }) {
+  const max = Math.max(1, ...data.map((r) => r.lamps))
+  return (
+    <div className="card">
+      <h2 style={{ margin: 0 }}>Lámparas UV por rango de capturas</h2>
+      <span className="muted">Este mes · cada barra es el número de revisiones de lámpara en ese rango</span>
+      <table className="table" style={{ marginTop: 12 }}>
+        <tbody>{data.map((r) => (
+          <tr key={r.range}>
+            <td style={{ width: 140 }}>{r.range === '100+' ? 'Más de 100' : r.range} insectos</td>
+            <td><div style={{ height: 14, borderRadius: 4, background: 'var(--primary)', width: `${(r.lamps / max) * 100}%`, minWidth: r.lamps ? 4 : 0 }} /></td>
+            <td style={{ width: 60, textAlign: 'right' }}><strong>{r.lamps}</strong></td>
+          </tr>
+        ))}</tbody>
+      </table>
+    </div>
   )
 }
 
