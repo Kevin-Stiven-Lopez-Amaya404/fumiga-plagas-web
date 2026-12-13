@@ -85,3 +85,4 @@ table.table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .agenda__card .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .agenda__card--in_progress { border-left-color: #c58a00; background: #fff8e1; cursor: default; }
 .agenda__card--finalized { border-left-color: #94a3b3; background: #f3f6f9; cursor: default; }
+.table .zone-row th { background: var(--surface-container-low, #f2f5f8); color: var(--primary); font-size: 13px; letter-spacing: 0; }
