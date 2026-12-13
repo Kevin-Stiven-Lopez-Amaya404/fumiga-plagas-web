@@ -19,7 +19,7 @@ export function OrderDetailPage({ gateway, documents }: { gateway: OperationsGat
   if (loading && !data) return <p className="muted">Cargando…</p>
   if (error || !data) return <p className="alert alert--error" role="alert">{error ?? 'Orden no encontrada'}</p>
 
-  const { order: o, inspections, skippedStations, applications, signatures, photos, missingToFinalize, findings } = data
+  const { order: o, inspections, skippedStations, applications, signatures, photos, missingToFinalize, visit: findings } = data
   const byStation = new Map(inspections.map((i) => [i.stationId, i]))
   const tech = techs.data?.find((t) => t.technician.id === o.technicianId)?.technician
   const done = inspections.length + Object.keys(skippedStations).length

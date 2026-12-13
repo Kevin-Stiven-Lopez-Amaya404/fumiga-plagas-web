@@ -31,7 +31,7 @@ export interface OrderDetail {
     area: string | null; targetPest: string | null; method: string | null; controlType: 'CHEMICAL' | 'PHYSICAL' | null }[]
   signatures: { signer: 'TECHNICIAN' | 'CUSTOMER'; signerName: string; signerDocument?: string | null; svgPath: string; signedAt: string }[]
   /** FMP-SST-F-037: percepción de infestación y hallazgos generales (órdenes viejas: vacío). */
-  findings?: { infestationLevel: string | null; findings: string | null }
+  visit?: { infestationLevel: string | null; findings: string | null; startedAt: string | null; finalizedAt: string | null }
   photos: { id: string; stationId: string | null; takenAt: string }[]
   missingToFinalize: string[]
 }
