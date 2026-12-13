@@ -21,7 +21,7 @@ export interface CustomerSummary {
 export interface Site { id: string; customerId: string; name: string; address: string; city: string; propertyType: string | null }
 export interface Contact { id: string; fullName: string; role: string | null; email: string; phone: string | null; primary: boolean }
 export interface Plan { id: string; code: string; name: string; frequency: Frequency; certificateValidityDays: number; baseFeeCop: number }
-export interface Contract { id: string; planId: string; monthlyFeeCop: number; startsOn: string; endsOn: string; status: 'ACTIVE' | 'ENDED' }
+export interface Contract { id: string; planId: string; monthlyFeeCop: number | null; startsOn: string; endsOn: string; status: 'ACTIVE' | 'ENDED' }
 
 export interface CustomerDetail {
   customer: { id: string; kind: CustomerKind; nit: { value: string }; legalName: string; city: string; sector: string | null; status: CustomerStatus; chargesVat: boolean }
