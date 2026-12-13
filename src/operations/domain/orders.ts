@@ -85,18 +85,24 @@ export function inspectionSummary(type: 'EC' | 'UV' | 'TP', data: Record<string,
 
 function baseSummary(type: 'EC' | 'UV' | 'TP', data: Record<string, number | boolean | string>): string {
   if (type === 'EC') {
-    const status: Record<string, string> = { GOOD: 'buena', DAMAGED: 'dañada', MISSING: 'faltante', REPLACED: 'reemplazada' }
-    return [`Cebo ${data.baitConsumptionPct}%`, EVIDENCE_LABEL[String(data.evidence)] ?? (data.rodentCaptured ? 'roedor capturado' : null),
+    const status: Record<string, string> = { GOOD: 'buena', LOOSE: 'suelta', DAMAGED: 'dañada', MISSING: 'faltante', REPLACED: 'reemplazada' }
+    // FMP-SST-F-036: con peso se muestra "5 → 2 g (60%)"; las órdenes viejas solo traen el %
+    const bait = data.baitFinalG !== undefined ? `Cebo ${data.baitInitialG} → ${data.baitFinalG} g (${data.baitConsumptionPct}%)` : `Cebo ${data.baitConsumptionPct}%`
+    return [bait, data.rodenticide ? String(data.rodenticide) : null, EVIDENCE_LABEL[String(data.evidence)] ?? (data.rodentCaptured ? 'roedor capturado' : null),
       data.baitReplaced ? 'cebo repuesto' : null, `estación ${status[String(data.stationStatus)] ?? data.stationStatus}`]
       .filter(Boolean).join(' · ')
   }
-  // Cliente 2026-12-12: las lámparas registran un rango; las órdenes viejas traen conteos por especie
-  if (type === 'UV' && data.catchRange !== undefined) return `${data.catchRange} capturas · ${LAMP_LABEL[String(data.lampStatus)] ?? data.lampStatus}`
-  const keys = type === 'UV' ? ['flies', 'mosquitoes', 'moths', 'wasps', 'others'] : ['cockroaches', 'ants', 'spiders', 'others']
-  const total = keys.reduce((sum, k) => sum + Number(data[k] ?? 0), 0)
-  return type === 'UV' ? `${total} capturas · ${LAMP_LABEL[String(data.lampStatus)] ?? data.lampStatus}` : `${total} capturas`
+  const counters = type === 'UV' ? UV_SPECIES : TP_SPECIES
+  const total = Object.keys(counters).reduce((sum, k) => sum + Number(data[k] ?? 0), 0)
+  if (type === 'TP') return `${total} capturas`
+  // FMP-SST-F-034: detalle por especie (el rango lo calcula el servidor para la gráfica)
+  const detail = Object.entries(counters).filter(([k]) => Number(data[k] ?? 0) > 0).map(([k, label]) => `${label} ${data[k]}`).join(', ')
+  return [`${total} capturas${data.catchRange !== undefined ? ` (${data.catchRange})` : ''}`, detail || null,
+    data.unitCleaned ? 'unidad limpiada' : null, LAMP_LABEL[String(data.lampStatus)] ?? data.lampStatus].filter(Boolean).join(' · ')
 }
 
+const UV_SPECIES: Record<string, string> = { flies: 'moscas', mosquitoes: 'zancudos', midges: 'mosquitos', moths: 'polillas', wasps: 'avispas', others: 'otros' }
+const TP_SPECIES: Record<string, string> = { cockroaches: 'cucarachas', ants: 'hormigas', spiders: 'arañas', others: 'otros' }
 const LAMP_LABEL: Record<string, string> = { OK: 'lámpara OK', TUBE_BROKEN: 'tubo fundido', NEEDS_CLEANING: 'requiere limpieza', BALLAST_FAILING: 'balastro fallando' }
 const EVIDENCE_LABEL: Record<string, string | null> = {
   NONE: null, ALIVE: 'roedor capturado vivo', DEAD: 'roedor capturado muerto', TRACES: 'rastros o excremento', GNAWED: 'cebo roído',

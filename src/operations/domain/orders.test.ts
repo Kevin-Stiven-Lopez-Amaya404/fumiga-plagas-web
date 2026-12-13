@@ -15,12 +15,15 @@ describe('dominio órdenes (web)', () => {
   it('resume la inspección según el tipo de estación (RN-OPS-05)', () => {
     expect(inspectionSummary('EC', { baitConsumptionPct: 75, rodentCaptured: true, baitReplaced: true, stationStatus: 'DAMAGED' }))
       .toBe('Cebo 75% · roedor capturado · cebo repuesto · estación dañada')
-    expect(inspectionSummary('UV', { flies: 3, mosquitoes: 1, moths: 0, wasps: 0, others: 0, lampStatus: 'OK' })).toBe('4 capturas · lámpara OK')
+    expect(inspectionSummary('UV', { flies: 3, mosquitoes: 1, moths: 0, wasps: 0, others: 0, lampStatus: 'OK' })).toBe('4 capturas · moscas 3, zancudos 1 · lámpara OK')
     expect(inspectionSummary('TP', { cockroaches: 2, ants: 1, spiders: 0, others: 0 })).toBe('3 capturas')
   })
 
   it('muestra el rango de la lámpara y la evidencia de roedor (cliente 2026-12-12)', () => {
-    expect(inspectionSummary('UV', { catchRange: '26-50', lampStatus: 'OK' })).toBe('26-50 capturas · lámpara OK')
+    expect(inspectionSummary('UV', { flies: 150, moths: 8, midges: 0, catchRange: '100+', unitCleaned: true, lampStatus: 'OK' }))
+      .toBe('158 capturas (100+) · moscas 150, polillas 8 · unidad limpiada · lámpara OK')
+    expect(inspectionSummary('EC', { baitInitialG: 5, baitFinalG: 2, baitConsumptionPct: 60, rodenticide: 'Brodifacoum', evidence: 'NONE', stationStatus: 'LOOSE' }))
+      .toBe('Cebo 5 → 2 g (60%) · Brodifacoum · estación suelta')
     expect(inspectionSummary('EC', { baitConsumptionPct: 50, evidence: 'DEAD', rodentCaptured: true, baitReplaced: false, stationStatus: 'GOOD' }))
       .toBe('Cebo 50% · roedor capturado muerto · estación buena')
     expect(inspectionSummary('EC', { baitConsumptionPct: 0, evidence: 'NONE', rodentCaptured: false, baitReplaced: false, stationStatus: 'GOOD' }))
