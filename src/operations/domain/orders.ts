@@ -86,14 +86,20 @@ export function inspectionSummary(type: 'EC' | 'UV' | 'TP', data: Record<string,
 function baseSummary(type: 'EC' | 'UV' | 'TP', data: Record<string, number | boolean | string>): string {
   if (type === 'EC') {
     const status: Record<string, string> = { GOOD: 'buena', DAMAGED: 'dañada', MISSING: 'faltante', REPLACED: 'reemplazada' }
-    return [`Cebo ${data.baitConsumptionPct}%`, data.rodentCaptured ? 'roedor capturado' : null,
+    return [`Cebo ${data.baitConsumptionPct}%`, EVIDENCE_LABEL[String(data.evidence)] ?? (data.rodentCaptured ? 'roedor capturado' : null),
       data.baitReplaced ? 'cebo repuesto' : null, `estación ${status[String(data.stationStatus)] ?? data.stationStatus}`]
       .filter(Boolean).join(' · ')
   }
+  // Cliente 2026-12-12: las lámparas registran un rango; las órdenes viejas traen conteos por especie
+  if (type === 'UV' && data.catchRange !== undefined) return `${data.catchRange} capturas · ${LAMP_LABEL[String(data.lampStatus)] ?? data.lampStatus}`
   const keys = type === 'UV' ? ['flies', 'mosquitoes', 'moths', 'wasps', 'others'] : ['cockroaches', 'ants', 'spiders', 'others']
   const total = keys.reduce((sum, k) => sum + Number(data[k] ?? 0), 0)
-  const lamp: Record<string, string> = { OK: 'lámpara OK', TUBE_BROKEN: 'tubo fundido', NEEDS_CLEANING: 'requiere limpieza', BALLAST_FAILING: 'balastro fallando' }
-  return type === 'UV' ? `${total} capturas · ${lamp[String(data.lampStatus)] ?? data.lampStatus}` : `${total} capturas`
+  return type === 'UV' ? `${total} capturas · ${LAMP_LABEL[String(data.lampStatus)] ?? data.lampStatus}` : `${total} capturas`
+}
+
+const LAMP_LABEL: Record<string, string> = { OK: 'lámpara OK', TUBE_BROKEN: 'tubo fundido', NEEDS_CLEANING: 'requiere limpieza', BALLAST_FAILING: 'balastro fallando' }
+const EVIDENCE_LABEL: Record<string, string | null> = {
+  NONE: null, ALIVE: 'roedor capturado vivo', DEAD: 'roedor capturado muerto', TRACES: 'rastros o excremento', GNAWED: 'cebo roído',
 }
 
 // ---------- HU-ADM-012: alertas (RN-OPS-08) ----------
@@ -163,6 +169,8 @@ export interface Dashboard {
   licenses: { code: string; fullName: string; expiresOn: string; expired: boolean }[]
   lowStockProducts: number
   captures: { month: string; insects: number; rodents: number }[]
+  /** Lámparas UV del mes por rango de capturas (cliente 2026-12-12) */
+  uvRanges?: { range: string; lamps: number }[]
 }
 
 /** Seguimiento en vivo (operations GET /orders/tracking): tecnicos en camino o en una sede ahora. */

@@ -18,6 +18,14 @@ describe('dominio órdenes (web)', () => {
     expect(inspectionSummary('UV', { flies: 3, mosquitoes: 1, moths: 0, wasps: 0, others: 0, lampStatus: 'OK' })).toBe('4 capturas · lámpara OK')
     expect(inspectionSummary('TP', { cockroaches: 2, ants: 1, spiders: 0, others: 0 })).toBe('3 capturas')
   })
+
+  it('muestra el rango de la lámpara y la evidencia de roedor (cliente 2026-12-12)', () => {
+    expect(inspectionSummary('UV', { catchRange: '26-50', lampStatus: 'OK' })).toBe('26-50 capturas · lámpara OK')
+    expect(inspectionSummary('EC', { baitConsumptionPct: 50, evidence: 'DEAD', rodentCaptured: true, baitReplaced: false, stationStatus: 'GOOD' }))
+      .toBe('Cebo 50% · roedor capturado muerto · estación buena')
+    expect(inspectionSummary('EC', { baitConsumptionPct: 0, evidence: 'NONE', rodentCaptured: false, baitReplaced: false, stationStatus: 'GOOD' }))
+      .toBe('Cebo 0% · estación buena')
+  })
 })
 
 describe('hoursLeft (RN-OPS-13)', () => {
