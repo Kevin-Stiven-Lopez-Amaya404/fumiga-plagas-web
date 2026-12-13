@@ -34,6 +34,8 @@ export interface OrderDetail {
   visit?: { infestationLevel: string | null; findings: string | null; startedAt: string | null; finalizedAt: string | null }
   photos: { id: string; stationId: string | null; takenAt: string }[]
   missingToFinalize: string[]
+  /** Cobro por servicio: valor antes de IVA (null = sin valor; sin valor no sale cuenta de cobro). */
+  priceCop?: number | null
 }
 
 export const ORDER_STATUS: Record<OrderStatus, { label: string; chip: string }> = {

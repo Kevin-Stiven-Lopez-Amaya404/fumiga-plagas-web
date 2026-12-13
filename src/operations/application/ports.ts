@@ -15,6 +15,8 @@ export interface NewOrderInput {
   recurrence: RecurrenceFrequency
   until: string | null
   products: { productId: string; dose: string }[]
+  /** Cobro por servicio: valor antes de IVA; null = se pone despues. El tecnico nunca lo ve. */
+  priceCop: number | null
 }
 
 export interface OrderFilter { from?: string; to?: string; status?: OrderStatus | ''; technicianId?: string; customerId?: string; unassigned?: boolean }
@@ -32,6 +34,7 @@ export interface OperationsGateway {
   orderDetail(id: string): Promise<OrderDetail>
   assign(id: string, data: { technicianId: string | null; date?: string; slotStart?: string; slotEnd?: string }): Promise<ServiceOrder>
   cancel(id: string, reason: string): Promise<ServiceOrder>
+  setPrice(id: string, priceCop: number): Promise<OrderDetail>
   photoUrl(orderId: string, photoId: string): Promise<string>
   // R4: alertas (HU-ADM-012)
   alerts(filter: { status?: AlertStatus | ''; severity?: AlertSeverity | ''; customerId?: string }): Promise<AlertView[]>

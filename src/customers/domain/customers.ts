@@ -1,12 +1,15 @@
 // Dominio customers en el frontend: tipos segun el contrato de la API y reglas de UI puras (sin React ni fetch).
 
 export type CustomerStatus = 'ACTIVE' | 'INACTIVE'
+/** Cobro por servicio (2026-12-13): empresa con NIT o persona (una casa) con cedula. */
+export type CustomerKind = 'COMPANY' | 'PERSON'
 export type Frequency = 'WEEKLY' | 'BIWEEKLY' | 'MONTHLY'
 export type StationType = 'EC' | 'UV' | 'TP'
 export type StationStatus = 'ACTIVE' | 'DAMAGED' | 'MISSING' | 'RETIRED'
 
 export interface CustomerSummary {
   id: string
+  kind: CustomerKind
   nit: string
   legalName: string
   city: string
@@ -21,7 +24,7 @@ export interface Plan { id: string; code: string; name: string; frequency: Frequ
 export interface Contract { id: string; planId: string; monthlyFeeCop: number; startsOn: string; endsOn: string; status: 'ACTIVE' | 'ENDED' }
 
 export interface CustomerDetail {
-  customer: { id: string; nit: { value: string }; legalName: string; city: string; sector: string | null; status: CustomerStatus }
+  customer: { id: string; kind: CustomerKind; nit: { value: string }; legalName: string; city: string; sector: string | null; status: CustomerStatus; chargesVat: boolean }
   sites: { site: Site; stationCount: number }[]
   contacts: Contact[]
   contract: Contract | null
@@ -61,6 +64,13 @@ export function normalizeNit(raw: string): string | null {
   const digits = raw.replace(/\D/g, '')
   if (digits.length !== 10) return null
   return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits[9]}`
+}
+
+/** Documento segun el tipo: NIT normalizado para empresa, cedula de 5 a 12 digitos para persona. */
+export function normalizeDocument(kind: CustomerKind, raw: string): string | null {
+  if (kind === 'COMPANY') return normalizeNit(raw)
+  const digits = raw.replace(/[.\s]/g, '')
+  return /^\d{5,12}$/.test(digits) ? digits : null
 }
 
 /** Resumen por tipo para la cabecera de Estaciones: { EC: 14, UV: 6, TP: 8 } (sin retiradas). */

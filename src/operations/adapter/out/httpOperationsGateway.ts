@@ -24,6 +24,7 @@ export function httpOperationsGateway(http: Http, token: string): OperationsGate
     orderDetail: (id) => http(`/orders/${id}`),
     assign: (id, data) => http(`/orders/${id}/assignment`, { method: 'PATCH', body: data }),
     cancel: (id, reason) => http(`/orders/${id}/cancel`, { method: 'POST', body: { reason } }),
+    setPrice: (id, priceCop) => http(`/orders/${id}/price`, { method: 'PUT', body: { priceCop } }),
     // <img> no puede enviar el JWT: se descarga con fetch y se muestra como blob URL.
     async photoUrl(orderId, photoId) {
       const res = await fetch(`/api/v1/orders/${orderId}/photos/${photoId}`, { headers: { Authorization: `Bearer ${token}` } })

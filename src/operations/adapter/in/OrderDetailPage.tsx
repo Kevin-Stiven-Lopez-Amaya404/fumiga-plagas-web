@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { formatDate } from '../../../shared/format'
+import { formatCop, formatDate } from '../../../shared/format'
 import { OrderCertificate } from '../../../documents/adapter/in/OrderCertificate'
 import type { DocumentsGateway } from '../../../documents/application/ports'
 import { useAsync } from '../../../shared/useAsync'
@@ -52,6 +52,8 @@ export function OrderDetailPage({ gateway, documents }: { gateway: OperationsGat
         </form>
       )}
       {actionError && <p className="alert alert--error" role="alert">{actionError}</p>}
+      <OrderPrice price={data.priceCop ?? null} editable={o.status !== 'CANCELLED'} finalized={o.status === 'FINALIZED'}
+                  onSave={async (p) => { setActionError(null); try { await gateway.setPrice(o.id, p); await reload() } catch (err) { setActionError(err instanceof Error ? err.message : 'No se pudo guardar el valor') } }} />
 
       <div className="grid3">
         <section className="card"><h2>Estaciones</h2><p style={{ fontSize: 28, margin: 0 }}><strong>{done}</strong> / {o.scope.length}</p>
@@ -143,4 +145,34 @@ function Photo({ load }: { load: () => Promise<string> }) {
   }, [])
   return src ? <img src={src} alt="Evidencia" style={{ width: 160, height: 120, objectFit: 'cover', borderRadius: 8 }} />
     : <div className="muted" style={{ width: 160, height: 120, display: 'grid', placeItems: 'center', border: '1px dashed var(--outline-variant)', borderRadius: 8 }}>Foto</div>
+}
+
+/** Cobro por servicio: el valor (antes de IVA) que se cobra al finalizar. Solo la oficina lo ve. */
+function OrderPrice({ price, editable, finalized, onSave }: { price: number | null; editable: boolean; finalized: boolean; onSave: (p: number) => Promise<void> }) {
+  const [value, setValue] = useState<string | null>(null) // null = no se esta editando
+  return (
+    <section className="card row" style={{ alignItems: 'flex-end', justifyContent: 'space-between' }}>
+      <div>
+        <h2 style={{ margin: 0 }}>Valor del servicio</h2>
+        <p className="muted" style={{ margin: '4px 0 0' }}>
+          {price == null ? 'Sin valor: no saldrá cuenta de cobro hasta que lo pongas.'
+            : finalized ? 'Cobrado en Facturación. Para corregirlo, anula esa cuenta y guarda el valor correcto.'
+            : 'Se cobra al finalizar el servicio (más IVA si el cliente lo paga).'}
+        </p>
+      </div>
+      {value === null ? (
+        <div className="row">
+          <strong style={{ fontSize: 22 }}>{price == null ? '—' : formatCop(price)}</strong>
+          {editable && <button className="btn btn--ghost btn--sm" onClick={() => setValue(price == null ? '' : String(price))}>{price == null ? 'Poner valor' : 'Cambiar'}</button>}
+        </div>
+      ) : (
+        <form className="row" style={{ alignItems: 'flex-end' }} onSubmit={async (e) => { e.preventDefault(); await onSave(Number(value)); setValue(null) }}>
+          <div className="field"><label htmlFor="o-price">Valor antes de IVA (COP)</label>
+            <input id="o-price" type="number" min="0" step="1" inputMode="numeric" required autoFocus value={value} onChange={(e) => setValue(e.target.value)} /></div>
+          <button className="btn btn--sm">Guardar</button>
+          <button type="button" className="btn btn--ghost btn--sm" onClick={() => setValue(null)}>Cancelar</button>
+        </form>
+      )}
+    </section>
+  )
 }

@@ -42,7 +42,7 @@ export function CustomerDetailPage({ gateway, renderHistory }: { gateway: Custom
       <div className="page-head">
         <div>
           <h1>{customer.legalName} <span className={`chip ${active ? 'chip--ok' : 'chip--off'}`}>{active ? 'Activo' : 'Inactivo'}</span></h1>
-          <p>NIT {customer.nit.value} · {customer.city}{customer.sector ? ` · ${customer.sector}` : ''}</p>
+          <p>{customer.kind === 'PERSON' ? 'C.C.' : 'NIT'} {customer.nit.value} · {customer.city}{customer.sector ? ` · ${customer.sector}` : ''}</p>
         </div>
         {active && !confirming && <button className="btn btn--danger" onClick={() => setConfirming(true)}>Desactivar cliente</button>}
       </div>
@@ -72,7 +72,13 @@ export function CustomerDetailPage({ gateway, renderHistory }: { gateway: Custom
           ))}
         </section>
         <section className="card">
-          <h2>Plan y contrato</h2>
+          <h2>Cobro</h2>
+          <label className="row" style={{ gap: 6, marginBottom: 8 }}>
+            <input type="checkbox" checked={customer.chargesVat} disabled={!active}
+                   onChange={(e) => void run(() => gateway.update(id, { legalName: customer.legalName, city: customer.city, sector: customer.sector ?? '', chargesVat: e.target.checked }))} />
+            Cobrar IVA (19 %) en sus cuentas de cobro
+          </label>
+          <p className="muted" style={{ marginTop: 0 }}>Cada servicio se cobra con el valor puesto en su orden.</p>
           {contract && plan ? (
             <>
               <p style={{ margin: 0 }}><strong>{plan.name}</strong> · visitas {FREQUENCY_LABEL[plan.frequency].toLowerCase()}</p>
@@ -80,7 +86,7 @@ export function CustomerDetailPage({ gateway, renderHistory }: { gateway: Custom
               <p>Cuota mensual: <strong>{formatCop(contract.monthlyFeeCop)}</strong></p>
               <p className="muted">Vigencia: {formatDate(contract.startsOn)} – {formatDate(contract.endsOn)}</p>
             </>
-          ) : <p className="muted">Sin contrato activo.</p>}
+          ) : <p className="muted">Sin contrato fijo.</p>}
         </section>
       </div>
 
