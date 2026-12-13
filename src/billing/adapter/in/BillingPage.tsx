@@ -131,7 +131,7 @@ function Invoices({ gateway }: { gateway: BillingGateway }) {
       )}
 
       <div className="card">
-        <table className="table">
+        <table className="table table--wrap">
           <thead><tr><th>Número</th><th>Servicio</th><th>Cliente</th><th>Total</th><th>Pagado</th><th>Saldo</th><th>Vence</th><th>Estado</th><th style={{ width: 230 }}>Acciones</th></tr></thead>
           <tbody>
             {list.loading && <tr><td colSpan={9} className="muted">Cargando…</td></tr>}
