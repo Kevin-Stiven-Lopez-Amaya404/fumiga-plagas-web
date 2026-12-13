@@ -26,6 +26,8 @@ import { ProductsPage } from './operations/adapter/in/ProductsPage'
 import { TechnicianDetailPage } from './operations/adapter/in/TechnicianDetailPage'
 import { TechniciansPage } from './operations/adapter/in/TechniciansPage'
 import { httpOperationsGateway } from './operations/adapter/out/httpOperationsGateway'
+import { SurveyPage } from './operations/adapter/in/SurveyPage'
+import { httpPublicSurvey } from './operations/adapter/out/httpPublicSurvey'
 import { BillingPage } from './billing/adapter/in/BillingPage'
 import { httpBillingGateway } from './billing/adapter/out/httpBillingGateway'
 import { AdminLayout } from './shared/AdminLayout'
@@ -50,6 +52,8 @@ export default function App() {
         {/* RN-IAM-04 / HU-IAM-001: enlaces del correo (invitacion y restablecer clave), sin sesion */}
         <Route path="/activar/:token" element={<AccountLinkPage gateway={httpAccountGateway} />} />
         <Route path="/restablecer/:token" element={<AccountLinkPage gateway={httpAccountGateway} />} />
+        {/* Cliente 2026-12-12: encuesta del servicio (correo y WhatsApp), sin sesion */}
+        <Route path="/encuesta/:token" element={<SurveyPage survey={httpPublicSurvey} />} />
         <Route path="*" element={<AdminApp />} />
       </Routes>
     </BrowserRouter>

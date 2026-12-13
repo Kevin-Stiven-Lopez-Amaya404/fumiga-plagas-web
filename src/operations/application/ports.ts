@@ -42,3 +42,10 @@ export interface OperationsGateway {
   /** Tecnicos en camino o en una sede (solo durante la visita). */
   tracking(): Promise<TrackingPosition[]>
 }
+
+/** Cliente 2026-12-12: encuesta del servicio por enlace publico firmado (correo y WhatsApp), sin sesion. */
+export interface Survey { orderCode: string; customerName: string; siteName: string; date: string; technicianName: string | null; rated: boolean }
+export interface PublicSurvey {
+  get(token: string): Promise<Survey>
+  answer(token: string, stars: number, comment: string): Promise<void>
+}
