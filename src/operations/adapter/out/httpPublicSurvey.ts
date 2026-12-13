@@ -15,7 +15,8 @@ async function call(path: string, init?: RequestInit): Promise<unknown> {
 
 export const httpPublicSurvey: PublicSurvey = {
   get: async (token) => (await call(token)) as Survey,
-  answer: async (token, stars, comment) => {
-    await call(token, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ stars, comment: comment || null }) })
+  answer: async (token, a) => {
+    await call(token, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ stars: a.stars, comment: a.comment || null, liked: a.liked, improve: a.improve }) })
   },
 }

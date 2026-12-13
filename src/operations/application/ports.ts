@@ -1,5 +1,6 @@
 import type { License, Product, ProductLot, ProductSummary, Technician, TechnicianSummary } from '../domain/operations'
 import type { AlertSeverity, AlertStatus, AlertView, Dashboard, TrackingPosition, OrderDetail, OrderStatus, RecurrenceFrequency, ServiceOrder } from '../domain/orders'
+import type { Satisfaction, SurveyAnswer } from '../domain/survey'
 
 export interface LicenseInput { number: string; issuer: string; issuedOn: string; expiresOn: string }
 
@@ -39,6 +40,8 @@ export interface OperationsGateway {
   resolveAlert(alertId: string, note: string): Promise<AlertView>
   // R5: tablero (HU-ADM-015)
   dashboard(): Promise<Dashboard>
+  /** Encuesta de satisfacción: qué gustó y qué mejorar (últimos 90 días). */
+  satisfaction(): Promise<Satisfaction>
   /** Tecnicos en camino o en una sede (solo durante la visita). */
   tracking(): Promise<TrackingPosition[]>
 }
@@ -47,5 +50,5 @@ export interface OperationsGateway {
 export interface Survey { orderCode: string; customerName: string; siteName: string; date: string; technicianName: string | null; rated: boolean }
 export interface PublicSurvey {
   get(token: string): Promise<Survey>
-  answer(token: string, stars: number, comment: string): Promise<void>
+  answer(token: string, answer: SurveyAnswer): Promise<void>
 }
