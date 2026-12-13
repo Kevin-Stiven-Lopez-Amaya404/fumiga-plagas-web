@@ -67,7 +67,7 @@ export function OrderDetailPage({ gateway, documents }: { gateway: OperationsGat
 
       <section className="card">
         <h2>Resultado por estación (RN-OPS-05)</h2>
-        <table className="table">
+        <table className="table table--wrap">
           <thead><tr><th>Código</th><th>Zona</th><th style={{ width: '40%' }}>Resultado</th><th>Observación</th></tr></thead>
           <tbody>
             {o.scope.map((s) => {
@@ -90,7 +90,7 @@ export function OrderDetailPage({ gateway, documents }: { gateway: OperationsGat
         <section className="card">
           <h2>Productos aplicados (RN-OPS-07)</h2>
           {applications.length === 0 ? <p className="muted">Sin aplicaciones registradas.</p> : (
-            <table className="table"><thead><tr><th>Producto</th><th>Lote</th><th>Dosis</th><th>Organismo · método</th><th>Sitio</th></tr></thead>
+            <table className="table table--wrap"><thead><tr><th>Producto</th><th>Lote</th><th>Dosis</th><th>Organismo · método</th><th>Sitio</th></tr></thead>
               <tbody>{applications.map((a) => (
                 <tr key={a.id}><td>{a.productName}<br /><span className="muted">{[a.activeIngredient, a.registryNumber].filter(Boolean).join(' · ')}</span></td>
                   <td>{a.lotNumber}</td><td>{a.quantity} {a.unit}</td>
