@@ -7,7 +7,8 @@ export interface DocumentsGateway {
   certificates(filter: CertificateFilter): Promise<CertificateView[]>
   certificate(id: string): Promise<CertificateDetail>
   /** El PDF necesita el JWT: se descarga y se devuelve como blob URL. */
-  pdfUrl(id: string): Promise<string>
+  /** forms: los formatos en papel del cliente (FMP-SST-F-037, 036 y 034) llenos con el servicio. */
+  pdfUrl(id: string, kind?: 'certificate' | 'forms'): Promise<string>
   issue(orderId: string): Promise<CertificateView>
   revoke(id: string, reason: string): Promise<CertificateView>
   settings(): Promise<CompanySettings>

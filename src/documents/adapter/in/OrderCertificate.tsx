@@ -15,9 +15,9 @@ export function OrderCertificate({ gateway, orderId, customerId }: { gateway: Do
     try { await gateway.issue(orderId); await reload() } catch (e) { setError(e instanceof Error ? e.message : 'Error') }
   }
 
-  async function open() {
+  async function open(kind: 'certificate' | 'forms' = 'certificate') {
     if (!data) return
-    try { window.open(await gateway.pdfUrl(data.id), '_blank', 'noopener') } catch (e) { setError(e instanceof Error ? e.message : 'Error') }
+    try { window.open(await gateway.pdfUrl(data.id, kind), '_blank', 'noopener') } catch (e) { setError(e instanceof Error ? e.message : 'Error') }
   }
 
   if (loading) return null
@@ -29,7 +29,10 @@ export function OrderCertificate({ gateway, orderId, customerId }: { gateway: Do
             <strong>Certificado {data.number}</strong> <span className={`chip ${VALIDITY[data.validity].chip}`}>{VALIDITY[data.validity].label}</span>
             <br /><span className="muted">Vigente hasta {formatDate(data.validUntil)}</span>
           </div>
-          <button className="btn btn--ghost" onClick={() => void open()}>Ver certificado PDF</button>
+          <div className="row">
+            <button className="btn btn--ghost" onClick={() => void open()}>Ver certificado PDF</button>
+            <button className="btn btn--ghost" title="FMP-SST-F-037, 036 y 034" onClick={() => void open('forms')}>Formatos en PDF</button>
+          </div>
         </>
       ) : (
         <>
