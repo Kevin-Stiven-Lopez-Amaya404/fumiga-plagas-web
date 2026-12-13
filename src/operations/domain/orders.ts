@@ -27,8 +27,11 @@ export interface OrderDetail {
   order: ServiceOrder
   inspections: { id: string; stationId: string; stationType: 'EC' | 'UV' | 'TP'; data: Record<string, number | boolean | string>; observation: string | null; recordedAt: string }[]
   skippedStations: Record<string, string>
-  applications: { id: string; productName: string; registryNumber: string; lotNumber: string; quantity: number; unit: string; area: string | null }[]
-  signatures: { signer: 'TECHNICIAN' | 'CUSTOMER'; signerName: string; svgPath: string; signedAt: string }[]
+  applications: { id: string; productName: string; activeIngredient: string | null; registryNumber: string; lotNumber: string; quantity: number; unit: string
+    area: string | null; targetPest: string | null; method: string | null; controlType: 'CHEMICAL' | 'PHYSICAL' | null }[]
+  signatures: { signer: 'TECHNICIAN' | 'CUSTOMER'; signerName: string; signerDocument?: string | null; svgPath: string; signedAt: string }[]
+  /** FMP-SST-F-037: percepción de infestación y hallazgos generales (órdenes viejas: vacío). */
+  findings?: { infestationLevel: string | null; findings: string | null }
   photos: { id: string; stationId: string | null; takenAt: string }[]
   missingToFinalize: string[]
 }
@@ -45,9 +48,9 @@ export const RECURRENCE_LABEL: Record<RecurrenceFrequency, string> = {
   ONCE: 'Única', WEEKLY: 'Semanal', BIWEEKLY: 'Quincenal', MONTHLY: 'Mensual',
 }
 
-export const SERVICE_TYPES = [
-  'Control integral de roedores', 'Control de voladores', 'Control de rastreros', 'Fumigación general', 'Desinfección ambiental',
-]
+// Casillas "TIPO DE SERVICIO REQUERIDO" del formato FMP-SST-F-037; la orden guarda las marcadas separadas por coma.
+export const SERVICE_TYPES = ['Control general', 'Desinsectación', 'Lavado y desinfección de tanques', 'Desratización', 'Poda y jardinería']
+export const INFESTATION_LABEL: Record<string, string> = { HIGH: 'Alta', MEDIUM: 'Media', LOW: 'Baja', NONE: 'Sin evidencia' }
 
 /** "09:00:00" -> "09:00" (RNF-02: 24 h). */
 export function hhmm(time: string): string {
