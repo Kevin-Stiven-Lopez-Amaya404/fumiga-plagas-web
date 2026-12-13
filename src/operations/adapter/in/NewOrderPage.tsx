@@ -14,7 +14,8 @@ export function NewOrderPage({ gateway, customers }: { gateway: OperationsGatewa
   const products = useAsync(() => gateway.products(), [gateway])
   const [customerId, setCustomerId] = useState('')
   const detail = useAsync(() => (customerId ? customers.detail(customerId) : Promise.resolve(null)), [customers, customerId])
-  const [f, setF] = useState({ siteId: '', serviceType: SERVICE_TYPES[0], date: '', slotStart: '08:00', slotEnd: '10:00', technicianId: '', until: '' })
+  const [types, setTypes] = useState<string[]>([])
+  const [f, setF] = useState({ siteId: '', date: '', slotStart: '08:00', slotEnd: '10:00', technicianId: '', until: '' })
   const [recurrence, setRecurrence] = useState<RecurrenceFrequency>('ONCE')
   const [doses, setDoses] = useState<Record<string, string>>({})
   const [error, setError] = useState<string | null>(null)
@@ -30,11 +31,12 @@ export function NewOrderPage({ gateway, customers }: { gateway: OperationsGatewa
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
+    if (types.length === 0) return setError('Marca al menos un tipo de servicio')
     setError(null)
     setSaving(true)
     try {
       const created = await gateway.createOrder({
-        customerId, siteId: f.siteId, serviceType: f.serviceType, date: f.date, slotStart: f.slotStart, slotEnd: f.slotEnd,
+        customerId, siteId: f.siteId, serviceType: SERVICE_TYPES.filter((t) => types.includes(t)).join(', '), date: f.date, slotStart: f.slotStart, slotEnd: f.slotEnd,
         technicianId: f.technicianId || null, recurrence, until: recurrence === 'ONCE' ? null : f.until || null,
         products: Object.entries(doses).map(([productId, dose]) => ({ productId, dose })),
       })
@@ -77,8 +79,14 @@ export function NewOrderPage({ gateway, customers }: { gateway: OperationsGatewa
       <section className="card">
         <h2>2. Servicio, fecha y técnico</h2>
         <div className="grid3">
-          <div className="field"><label htmlFor="o-type">Tipo de servicio *</label>
-            <select id="o-type" value={f.serviceType} onChange={set('serviceType')}>{SERVICE_TYPES.map((s) => <option key={s}>{s}</option>)}</select></div>
+          <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}><legend>Tipo de servicio *</legend>
+            {SERVICE_TYPES.map((s) => (
+              <label key={s} className="row">
+                <input type="checkbox" checked={types.includes(s)}
+                       onChange={(e) => setTypes(e.target.checked ? [...types, s] : types.filter((t) => t !== s))} /> {s}
+              </label>
+            ))}
+          </fieldset>
           <div className="field"><label htmlFor="o-date">Fecha *</label><input id="o-date" type="date" required value={f.date} onChange={set('date')} /></div>
           <div className="row">
             <div className="field"><label htmlFor="o-start">Desde *</label><input id="o-start" type="time" required value={f.slotStart} onChange={set('slotStart')} /></div>
