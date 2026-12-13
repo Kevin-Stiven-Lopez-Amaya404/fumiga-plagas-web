@@ -1,3 +1,4 @@
+import { ASPECTS, topToImprove } from '../operations/domain/survey'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { BillingGateway } from '../billing/application/ports'
@@ -84,7 +85,42 @@ export function DashboardPage({ operations, documents, billing }: {
       </div>
 
       {d && <CapturesChart data={lastSixMonths(month, d.captures)} />}
+      <SatisfactionCard operations={operations} />
     </>
+  )
+}
+
+/** Encuesta de satisfacción (dueño, 2026-12-13): cómo les fue a los clientes y qué piden mejorar. */
+function SatisfactionCard({ operations }: { operations: OperationsGateway }) {
+  const { data: s, error } = useAsync(() => operations.satisfaction(), [operations])
+  if (error) return <div className="card"><h2>Opinión de los clientes</h2><p className="alert alert--error" role="alert">{error}</p></div>
+  if (!s) return null
+  const top = topToImprove(s)
+  return (
+    <div className="card">
+      <h2 style={{ margin: 0 }}>Opinión de los clientes</h2>
+      <span className="muted">Encuestas de los últimos 90 días</span>
+      {s.responses === 0 ? <p className="muted">Todavía no hay respuestas. La encuesta llega al cliente por correo y WhatsApp al finalizar.</p> : <>
+        <p><strong style={{ fontSize: 22 }}>★ {s.average?.toFixed(1)}</strong> <span className="muted">de 5 · {s.responses} respuesta(s)</span></p>
+        <h3>Qué piden mejorar</h3>
+        {top.length === 0 ? <p className="muted">Nadie marcó algo por mejorar.</p> : (
+          <ul className="dash-list">{top.map((x) => <li key={x.aspect}><span className="chip chip--warn">{x.count}</span> {ASPECTS[x.aspect]}</li>)}</ul>
+        )}
+        <h3>Últimas respuestas</h3>
+        <table className="table">
+          <thead><tr><th>Servicio</th><th>Calificación</th><th>Le gustó</th><th>Mejorar</th><th>Comentario</th></tr></thead>
+          <tbody>{s.latest.map((r) => (
+            <tr key={r.orderCode}>
+              <td>{r.orderCode}<br /><span className="muted">{r.customerName}{r.technicianName ? ` · ${r.technicianName}` : ''}</span></td>
+              <td aria-label={`${r.stars} de 5`}>{'★'.repeat(r.stars)}</td>
+              <td>{r.liked.map((a) => ASPECTS[a]).join(', ') || '—'}</td>
+              <td>{r.improve.map((a) => ASPECTS[a]).join(', ') || '—'}</td>
+              <td>{r.comment ?? '—'}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </>}
+    </div>
   )
 }
 

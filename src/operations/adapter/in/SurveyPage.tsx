@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 import { formatDate } from '../../../shared/format'
 import { useAsync } from '../../../shared/useAsync'
 import type { PublicSurvey } from '../../application/ports'
+import { ASPECTS, toggle, type Aspect } from '../../domain/survey'
 import '../../../shared/admin.css'
 import '../../../documents/adapter/in/verify.css'
 
@@ -14,13 +15,15 @@ export function SurveyPage({ survey }: { survey: PublicSurvey }) {
   const { data, error, loading } = useAsync(() => survey.get(token), [survey, token])
   const [stars, setStars] = useState(0)
   const [comment, setComment] = useState('')
+  const [liked, setLiked] = useState<Aspect[]>([])
+  const [improve, setImprove] = useState<Aspect[]>([])
   const [sent, setSent] = useState(false)
   const [sendError, setSendError] = useState<string | null>(null)
 
   async function send(e: FormEvent) {
     e.preventDefault()
     setSendError(null)
-    try { await survey.answer(token, stars, comment.trim()); setSent(true) } catch (err) { setSendError(err instanceof Error ? err.message : 'Error') }
+    try { await survey.answer(token, { stars, comment: comment.trim(), liked, improve }); setSent(true) } catch (err) { setSendError(err instanceof Error ? err.message : 'Error') }
   }
 
   return (
@@ -58,8 +61,10 @@ export function SurveyPage({ survey }: { survey: PublicSurvey }) {
               </div>
               <p className="muted" aria-live="polite">{stars ? LABEL[stars] : 'Toque una estrella'}</p>
             </fieldset>
+            <AspectPicker legend="¿Qué le gustó del servicio?" value={liked} onChange={setLiked} />
+            <AspectPicker legend="¿Qué podemos mejorar?" value={improve} onChange={setImprove} />
             <div className="field">
-              <label htmlFor="sv-comment">Comentario (opcional)</label>
+              <label htmlFor="sv-comment">¿Algo más que quiera contarnos? (opcional)</label>
               <textarea id="sv-comment" maxLength={500} rows={3} value={comment} onChange={(e) => setComment(e.target.value)} style={{ width: '100%' }} />
             </div>
             {sendError && <p className="alert alert--error" role="alert">{sendError}</p>}
@@ -69,5 +74,21 @@ export function SurveyPage({ survey }: { survey: PublicSurvey }) {
         <p className="verify__foot">Fumiplagas Institucionales · su respuesta llega a la administración.</p>
       </div>
     </main>
+  )
+}
+
+function AspectPicker({ legend, value, onChange }: { legend: string; value: Aspect[]; onChange: (v: Aspect[]) => void }) {
+  return (
+    <fieldset style={{ border: 0, padding: 0, margin: '0 0 14px' }}>
+      <legend><strong>{legend}</strong> <span className="muted">(puede marcar varios)</span></legend>
+      <div className="row" style={{ flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
+        {(Object.keys(ASPECTS) as Aspect[]).map((a) => (
+          <label key={a} className={`chip ${value.includes(a) ? 'chip--ok' : ''}`} style={{ cursor: 'pointer' }}>
+            <input type="checkbox" checked={value.includes(a)} onChange={() => onChange(toggle(value, a))} style={{ marginRight: 6 }} />
+            {ASPECTS[a]}
+          </label>
+        ))}
+      </div>
+    </fieldset>
   )
 }
