@@ -3,15 +3,82 @@ import { formatCop, formatDate } from '../../../shared/format'
 import { attempt, Input, Notice, Select } from '../../../shared/ui'
 import { useAsync } from '../../../shared/useAsync'
 import type { BillingGateway } from '../../application/ports'
-import { DISPLAY, METHOD, monthLabel, totals, type InvoiceDisplay, type InvoiceView, type PaymentMethod } from '../../domain/billing'
+import { DISPLAY, KIND, METHOD, monthLabel, totals, type IncomeLine, type InvoiceDisplay, type InvoiceView, type PaymentMethod } from '../../domain/billing'
 
-function currentMonth(): string {
+function currentMonth(back = 0): string {
   const d = new Date()
+  d.setDate(1)
+  d.setMonth(d.getMonth() - back)
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
 }
 
-/** HU-ADM-013: cuentas de cobro mensuales por contrato (RN-BIL-01), pagos y cartera (RN-BIL-02). */
+/** HU-ADM-013: una cuenta de cobro por servicio finalizado, pagos (RN-BIL-02) y trazabilidad del dinero. */
 export function BillingPage({ gateway }: { gateway: BillingGateway }) {
+  const [tab, setTab] = useState<'invoices' | 'income'>('invoices')
+  return (
+    <>
+      <div className="page-head">
+        <div>
+          <h1>Facturación</h1>
+          <p>Cada servicio finalizado con valor genera su cuenta de cobro. No reemplaza la factura electrónica DIAN (RN-BIL-03).</p>
+        </div>
+        <div className="row" role="tablist">
+          <button role="tab" aria-selected={tab === 'invoices'} className={tab === 'invoices' ? 'btn' : 'btn btn--ghost'} onClick={() => setTab('invoices')}>Cuentas de cobro</button>
+          <button role="tab" aria-selected={tab === 'income'} className={tab === 'income' ? 'btn' : 'btn btn--ghost'} onClick={() => setTab('income')}>Ingresos</button>
+        </div>
+      </div>
+      {tab === 'invoices' ? <Invoices gateway={gateway} /> : <Income gateway={gateway} />}
+    </>
+  )
+}
+
+/** Trazabilidad del dinero: facturado por mes del servicio, cobrado por fecha de pago, pendiente de lo facturado. */
+function Income({ gateway }: { gateway: BillingGateway }) {
+  const [range, setRange] = useState({ from: currentMonth(5), to: currentMonth() })
+  const r = useAsync(() => gateway.income(range.from, range.to), [gateway, range.from, range.to])
+  const t = r.data?.totals
+  return (
+    <>
+      <Notice msg={r.error ? { ok: false, text: r.error } : null} />
+      <div className="card filters">
+        <Input id="i-from" label="Desde" type="month" value={range.from} onChange={(e) => e.target.value && setRange({ ...range, from: e.target.value })} />
+        <Input id="i-to" label="Hasta" type="month" value={range.to} onChange={(e) => e.target.value && setRange({ ...range, to: e.target.value })} />
+      </div>
+      <div className="grid3" style={{ gridTemplateColumns: 'repeat(4, 1fr)' }}>
+        {[['Servicios cobrados', t ? String(t.services) : '…'], ['Facturado', t ? formatCop(t.invoicedCop) : '…'],
+          ['Cobrado', t ? formatCop(t.collectedCop) : '…'], ['Pendiente', t ? formatCop(t.pendingCop) : '…']].map(([label, value]) => (
+          <div key={label} className="card"><span className="muted">{label}</span><h2 style={{ margin: '4px 0 0' }}>{value}</h2></div>
+        ))}
+      </div>
+      <IncomeTable title="Por mes" first="Mes" rows={r.data?.byMonth} label={(l) => monthLabel(`${l.key}-01`)} />
+      <IncomeTable title="Por tipo de cliente" first="Tipo" rows={r.data?.byKind} label={(l) => KIND[l.key as 'company' | 'person'] ?? l.key} />
+      <IncomeTable title="Por cliente" first="Cliente" rows={r.data?.byCustomer} label={(l) => l.label} />
+    </>
+  )
+}
+
+function IncomeTable({ title, first, rows, label }: { title: string; first: string; rows?: IncomeLine[]; label: (l: IncomeLine) => string }) {
+  return (
+    <div className="card">
+      <h2>{title}</h2>
+      <table className="table">
+        <thead><tr><th>{first}</th><th>Servicios</th><th>Facturado</th><th>Cobrado</th><th>Pendiente</th></tr></thead>
+        <tbody>
+          {!rows && <tr><td colSpan={5} className="muted">Cargando…</td></tr>}
+          {rows?.length === 0 && <tr><td colSpan={5} className="muted">Sin movimientos en este rango.</td></tr>}
+          {rows?.map((l) => (
+            <tr key={l.key}>
+              <td>{label(l)}</td><td>{l.services}</td><td>{formatCop(l.invoicedCop)}</td><td>{formatCop(l.collectedCop)}</td>
+              <td><strong>{formatCop(l.pendingCop)}</strong></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+function Invoices({ gateway }: { gateway: BillingGateway }) {
   const [period, setPeriod] = useState(currentMonth())
   const [status, setStatus] = useState<InvoiceDisplay | ''>('')
   const list = useAsync(() => gateway.invoices({ period, status }), [gateway, period, status])
@@ -21,19 +88,6 @@ export function BillingPage({ gateway }: { gateway: BillingGateway }) {
   const [open, setOpen] = useState<string | null>(null)
   const t = totals(list.data ?? [])
 
-  async function generate() {
-    setMsg(null)
-    try {
-      const r = await gateway.generate(period)
-      setMsg({ ok: true, text: r.created
-        ? `Se generaron ${r.created} cuentas de cobro de ${monthLabel(period)} (${r.numbers.join(', ')}).${r.skipped.length ? ` Omitidas: ${r.skipped.join('; ')}.` : ''}`
-        : `No había nada nuevo para facturar en ${monthLabel(period)}. ${r.skipped.join('; ')}` })
-      await list.reload()
-    } catch (e) {
-      setMsg({ ok: false, text: e instanceof Error ? e.message : 'No se pudo generar' })
-    }
-  }
-
   async function finish(r: { ok: boolean; text: string }) {
     setMsg(r)
     if (r.ok) { setPaying(null); setVoiding(null) }
@@ -42,13 +96,6 @@ export function BillingPage({ gateway }: { gateway: BillingGateway }) {
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1>Facturación</h1>
-          <p>Cuentas de cobro mensuales por contrato. No reemplaza la factura electrónica DIAN (fase posterior, RN-BIL-03).</p>
-        </div>
-        <button className="btn" onClick={() => void generate()}>Generar cuentas de {monthLabel(period)}</button>
-      </div>
       <Notice msg={list.error ? { ok: false, text: list.error } : msg} />
 
       <div className="grid3" style={{ gridTemplateColumns: 'repeat(4, 1fr)' }}>
@@ -58,7 +105,7 @@ export function BillingPage({ gateway }: { gateway: BillingGateway }) {
       </div>
 
       <div className="card filters">
-        <Input id="b-period" label="Mes" type="month" value={period} onChange={(e) => setPeriod(e.target.value || currentMonth())} />
+        <Input id="b-period" label="Mes del servicio" type="month" value={period} onChange={(e) => setPeriod(e.target.value || currentMonth())} />
         <Select id="b-status" label="Estado" value={status} onChange={(e) => setStatus(e.target.value as InvoiceDisplay | '')}>
           <option value="">Todas</option>
           {Object.entries(DISPLAY).map(([v, d]) => <option key={v} value={v}>{d.label}</option>)}
@@ -74,7 +121,7 @@ export function BillingPage({ gateway }: { gateway: BillingGateway }) {
           await finish(await attempt(() => gateway.voidInvoice(voiding.invoice.id, reason), `${voiding.invoice.number} anulada`))
         }}>
           <h2>Anular {voiding.invoice.number}</h2>
-          <p className="muted">Solo se anula una cuenta sin pagos. No se puede deshacer; si hace falta, se vuelve a generar el mes.</p>
+          <p className="muted">Solo se anula una cuenta sin pagos. No se puede deshacer. Para cobrar otro valor: anula esta cuenta y corrige el valor en la orden; sale una cuenta nueva.</p>
           <Input id="v-reason" name="reason" label="Motivo *" required />
           <div className="row" style={{ marginTop: 12 }}>
             <button className="btn btn--danger">Anular</button>
@@ -85,18 +132,20 @@ export function BillingPage({ gateway }: { gateway: BillingGateway }) {
 
       <div className="card">
         <table className="table">
-          <thead><tr><th>Número</th><th>Cliente</th><th>Total</th><th>Pagado</th><th>Saldo</th><th>Vence</th><th>Estado</th><th style={{ width: 230 }}>Acciones</th></tr></thead>
+          <thead><tr><th>Número</th><th>Servicio</th><th>Cliente</th><th>Total</th><th>Pagado</th><th>Saldo</th><th>Vence</th><th>Estado</th><th style={{ width: 230 }}>Acciones</th></tr></thead>
           <tbody>
-            {list.loading && <tr><td colSpan={8} className="muted">Cargando…</td></tr>}
+            {list.loading && <tr><td colSpan={9} className="muted">Cargando…</td></tr>}
             {!list.loading && list.data?.length === 0 && (
-              <tr><td colSpan={8} className="muted">No hay cuentas de cobro de {monthLabel(period)}. Usa “Generar cuentas”.</td></tr>
+              <tr><td colSpan={9} className="muted">No hay cuentas de cobro de {monthLabel(period)}. Se crean solas al finalizar un servicio con valor.</td></tr>
             )}
             {list.data?.map((v) => (
               <Fragment key={v.invoice.id}>
                 <tr>
-                  <td><strong>{v.invoice.number}</strong><br /><span className="muted">{monthLabel(v.invoice.period)}</span></td>
-                  <td>{v.invoice.customerName}<br /><span className="muted">NIT {v.invoice.customerNit} · {v.invoice.planName ?? 'sin plan'}</span></td>
-                  <td>{formatCop(v.invoice.totalCop)}<br /><span className="muted">IVA {formatCop(v.invoice.taxCop)}</span></td>
+                  <td><strong>{v.invoice.number}</strong><br /><span className="muted">{formatDate(v.invoice.issuedOn)}</span></td>
+                  <td>{v.invoice.orderCode ?? <span className="muted">Mensual · {v.invoice.planName}</span>}
+                    {v.invoice.orderCode && <><br /><span className="muted">{v.invoice.siteName} · {v.invoice.serviceDate && formatDate(v.invoice.serviceDate)}</span></>}</td>
+                  <td>{v.invoice.customerName}<br /><span className="muted">{v.invoice.customerKind === 'person' ? 'C.C.' : 'NIT'} {v.invoice.customerNit}</span></td>
+                  <td>{formatCop(v.invoice.totalCop)}<br /><span className="muted">{v.invoice.taxCop ? `IVA ${formatCop(v.invoice.taxCop)}` : 'Sin IVA'}</span></td>
                   <td>{formatCop(v.paidCop)}</td>
                   <td><strong>{formatCop(v.balanceCop)}</strong></td>
                   <td>{formatDate(v.invoice.dueOn)}</td>
@@ -112,7 +161,7 @@ export function BillingPage({ gateway }: { gateway: BillingGateway }) {
                     </div>
                   </td>
                 </tr>
-                {open === v.invoice.id && <tr><td colSpan={8}><Payments gateway={gateway} id={v.invoice.id} /></td></tr>}
+                {open === v.invoice.id && <tr><td colSpan={9}><Payments gateway={gateway} id={v.invoice.id} /></td></tr>}
               </Fragment>
             ))}
           </tbody>

@@ -15,7 +15,7 @@ export function NewOrderPage({ gateway, customers }: { gateway: OperationsGatewa
   const [customerId, setCustomerId] = useState('')
   const detail = useAsync(() => (customerId ? customers.detail(customerId) : Promise.resolve(null)), [customers, customerId])
   const [types, setTypes] = useState<string[]>([])
-  const [f, setF] = useState({ siteId: '', date: '', slotStart: '08:00', slotEnd: '10:00', technicianId: '', until: '' })
+  const [f, setF] = useState({ siteId: '', date: '', slotStart: '08:00', slotEnd: '10:00', technicianId: '', until: '', price: '' })
   const [recurrence, setRecurrence] = useState<RecurrenceFrequency>('ONCE')
   const [doses, setDoses] = useState<Record<string, string>>({})
   const [error, setError] = useState<string | null>(null)
@@ -39,6 +39,7 @@ export function NewOrderPage({ gateway, customers }: { gateway: OperationsGatewa
         customerId, siteId: f.siteId, serviceType: SERVICE_TYPES.filter((t) => types.includes(t)).join(', '), date: f.date, slotStart: f.slotStart, slotEnd: f.slotEnd,
         technicianId: f.technicianId || null, recurrence, until: recurrence === 'ONCE' ? null : f.until || null,
         products: Object.entries(doses).map(([productId, dose]) => ({ productId, dose })),
+        priceCop: f.price === '' ? null : Number(f.price),
       })
       navigate('/ordenes', { state: { created: created.map((o) => o.code) } })
     } catch (err) {
@@ -106,6 +107,7 @@ export function NewOrderPage({ gateway, customers }: { gateway: OperationsGatewa
       <section className="card">
         <h2>3. Recurrencia</h2>
         {planFrequency && <p className="muted">Plan del cliente: {detail.data?.plan?.name} · {RECURRENCE_LABEL[planFrequency]}. Si no indicas fecha límite, se programa hasta el fin del contrato.</p>}
+        {!detail.data?.contract && recurrence !== 'ONCE' && <p className="muted">El cliente no tiene contrato fijo: indica hasta cuándo se repite.</p>}
         <div className="row" role="radiogroup" aria-label="Recurrencia">
           {(Object.keys(RECURRENCE_LABEL) as RecurrenceFrequency[]).map((r) => (
             <label key={r} className="row" style={{ gap: 6 }}>
@@ -114,7 +116,7 @@ export function NewOrderPage({ gateway, customers }: { gateway: OperationsGatewa
             </label>
           ))}
           {recurrence !== 'ONCE' && (
-            <div className="field"><label htmlFor="o-until">Hasta</label><input id="o-until" type="date" value={f.until} onChange={set('until')} /></div>
+            <div className="field"><label htmlFor="o-until">Hasta{detail.data?.contract ? '' : ' *'}</label><input id="o-until" type="date" required={!detail.data?.contract} value={f.until} onChange={set('until')} /></div>
           )}
         </div>
       </section>
@@ -132,6 +134,15 @@ export function NewOrderPage({ gateway, customers }: { gateway: OperationsGatewa
                                        value={doses[p.id]} onChange={(e) => setDoses({ ...doses, [p.id]: e.target.value })} />}
             </label>
           ))}
+        </div>
+      </section>
+
+      <section className="card">
+        <h2>5. Valor del servicio</h2>
+        <p className="muted">Antes de IVA. Si se repite, cada visita se cobra con este valor. Se puede poner o corregir después en la orden; el técnico no lo ve.</p>
+        <div className="field" style={{ maxWidth: 260 }}>
+          <label htmlFor="o-price">Valor (COP)</label>
+          <input id="o-price" type="number" min="0" step="1" inputMode="numeric" placeholder="180000" value={f.price} onChange={set('price')} />
         </div>
       </section>
     </form>

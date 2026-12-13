@@ -22,7 +22,7 @@ export function CustomersPage({ gateway }: { gateway: CustomersGateway }) {
       </div>
 
       <div className="filters">
-        <input aria-label="Buscar" placeholder="Buscar por nombre o NIT…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input aria-label="Buscar" placeholder="Buscar por nombre, NIT o cédula…" value={q} onChange={(e) => setQ(e.target.value)} />
         <select aria-label="Estado" value={status} onChange={(e) => setStatus(e.target.value as CustomerStatus | '')}>
           <option value="">Todos los estados</option>
           <option value="ACTIVE">Activos</option>
@@ -35,7 +35,7 @@ export function CustomersPage({ gateway }: { gateway: CustomersGateway }) {
       <div className="card">
         <table className="table">
           <thead>
-            <tr><th style={{ width: '32%' }}>Cliente</th><th>NIT</th><th>Ciudad</th><th>Plan</th><th>Sedes</th><th>Estado</th></tr>
+            <tr><th style={{ width: '32%' }}>Cliente</th><th>Documento</th><th>Ciudad</th><th>Plan</th><th>Sedes</th><th>Estado</th></tr>
           </thead>
           <tbody>
             {loading && <tr><td colSpan={6} className="muted">Cargando…</td></tr>}
@@ -43,9 +43,9 @@ export function CustomersPage({ gateway }: { gateway: CustomersGateway }) {
             {!loading && data?.map((c) => (
               <tr key={c.id}>
                 <td><Link to={`/clientes/${c.id}`}>{c.legalName}</Link></td>
-                <td>{c.nit}</td>
+                <td>{c.kind === 'PERSON' ? 'C.C. ' : 'NIT '}{c.nit}</td>
                 <td>{c.city}</td>
-                <td>{c.planName ?? <span className="muted">Sin contrato</span>}</td>
+                <td>{c.planName ?? <span className="muted">Por servicio</span>}</td>
                 <td>{c.siteCount}</td>
                 <td><span className={`chip ${c.status === 'ACTIVE' ? 'chip--ok' : 'chip--off'}`}>{c.status === 'ACTIVE' ? 'Activo' : 'Inactivo'}</span></td>
               </tr>

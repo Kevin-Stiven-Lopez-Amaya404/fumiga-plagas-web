@@ -1,4 +1,5 @@
-// Dominio billing en el portal: tipos del contrato de billing-service (HU-ADM-013, RN-BIL-01/02).
+// Dominio billing en el portal: tipos del contrato de billing-service (HU-ADM-013, RN-BIL-02).
+// Cobro por servicio (dueño, 2026-12-13): una cuenta de cobro por orden finalizada; las mensuales viejas traen planName.
 
 export type InvoiceDisplay = 'PENDING' | 'PAID' | 'OVERDUE' | 'VOID'
 export type PaymentMethod = 'TRANSFER' | 'CASH' | 'CHECK' | 'CARD'
@@ -9,8 +10,13 @@ export interface Invoice {
   customerId: string
   customerName: string
   customerNit: string
+  customerKind: 'company' | 'person'
   planName: string | null
-  period: string // yyyy-mm-01
+  orderId: string | null
+  orderCode: string | null
+  siteName: string | null
+  serviceDate: string | null
+  period: string // yyyy-mm-01: mes del servicio
   issuedOn: string
   dueOn: string
   subtotalCop: number
@@ -26,7 +32,19 @@ export interface Payment { id: string; amountCop: number; paidOn: string; method
 
 export interface InvoiceDetail { invoice: InvoiceView; payments: Payment[] }
 
-export interface GenerateResult { period: string; created: number; numbers: string[]; skipped: string[] }
+export interface IncomeLine {
+  key: string
+  label: string
+  customerKind: 'company' | 'person' | null
+  services: number
+  invoicedCop: number
+  collectedCop: number
+  pendingCop: number
+}
+
+export interface IncomeReport { from: string; to: string; totals: IncomeLine; byMonth: IncomeLine[]; byCustomer: IncomeLine[]; byKind: IncomeLine[] }
+
+export const KIND: Record<'company' | 'person', string> = { company: 'Empresas', person: 'Personas (casas)' }
 
 export const DISPLAY: Record<InvoiceDisplay, { label: string; chip: string }> = {
   PENDING: { label: 'Pendiente', chip: 'chip--warn' },

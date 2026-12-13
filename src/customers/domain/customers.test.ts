@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { allowedStatuses, countByType, normalizeNit, type Station } from './customers'
+import { allowedStatuses, countByType, normalizeDocument, normalizeNit, type Station } from './customers'
 
 const st = (type: Station['type'], status: Station['status']): Station =>
   ({ id: type + status, siteId: 's', type, code: type + '-01', zone: null, locationDetail: null, qrCode: 'q', status, mapX: null, mapY: null })
@@ -29,5 +29,14 @@ describe('toMapPoint (RN-CUS-06)', () => {
     const box = { left: 100, top: 50, width: 400, height: 200 }
     expect(toMapPoint(box, 300, 150)).toEqual({ mapX: 500, mapY: 500 })
     expect(toMapPoint(box, 90, 260)).toEqual({ mapX: 0, mapY: 1000 })
+  })
+})
+
+describe('normalizeDocument (cobro por servicio)', () => {
+  it('empresa usa el NIT; persona acepta cedula con puntos y rechaza letras o largos fuera de 5 a 12', () => {
+    expect(normalizeDocument('COMPANY', '9001234567')).toBe('900.123.456-7')
+    expect(normalizeDocument('PERSON', '1.012.345.678')).toBe('1012345678')
+    expect(normalizeDocument('PERSON', '12AB')).toBeNull()
+    expect(normalizeDocument('PERSON', '1234')).toBeNull()
   })
 })

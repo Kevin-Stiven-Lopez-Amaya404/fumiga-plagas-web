@@ -7,8 +7,8 @@ import type { CustomerSummary } from '../../domain/customers'
 import { CustomersPage } from './CustomersPage'
 
 const rows: CustomerSummary[] = [
-  { id: '1', nit: '900.123.456-7', legalName: 'Empresa Ejemplo S.A.', city: 'Bogota', status: 'ACTIVE', planName: 'Premium Industrial', siteCount: 2 },
-  { id: '2', nit: '901.345.678-5', legalName: 'Restaurante El Saborazo', city: 'Bogota', status: 'INACTIVE', planName: null, siteCount: 2 },
+  { kind: 'COMPANY', id: '1', nit: '900.123.456-7', legalName: 'Empresa Ejemplo S.A.', city: 'Bogota', status: 'ACTIVE', planName: 'Premium Industrial', siteCount: 2 },
+  { kind: 'COMPANY', id: '2', nit: '901.345.678-5', legalName: 'Restaurante El Saborazo', city: 'Bogota', status: 'INACTIVE', planName: null, siteCount: 2 },
 ]
 
 describe('CustomersPage (HU-ADM-004)', () => {
@@ -17,7 +17,7 @@ describe('CustomersPage (HU-ADM-004)', () => {
     render(<MemoryRouter><CustomersPage gateway={{ search } as unknown as CustomersGateway} /></MemoryRouter>)
 
     expect(await screen.findByRole('link', { name: 'Empresa Ejemplo S.A.' })).toHaveAttribute('href', '/clientes/1')
-    expect(screen.getByText('Sin contrato')).toBeInTheDocument()
+    expect(screen.getByText('Por servicio')).toBeInTheDocument()
     expect(screen.getByText('Inactivo')).toBeInTheDocument()
 
     await userEvent.selectOptions(screen.getByLabelText('Estado'), 'INACTIVE')

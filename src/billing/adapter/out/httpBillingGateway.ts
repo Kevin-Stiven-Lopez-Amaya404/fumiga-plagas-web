@@ -11,7 +11,7 @@ export function httpBillingGateway(http: Http): BillingGateway {
       return http(`/invoices?${p}`)
     },
     invoice: (id) => http(`/invoices/${id}`),
-    generate: (period) => http('/billing/generate', { method: 'POST', body: { period } }),
+    income: (from, to) => http(`/billing/income?${new URLSearchParams({ from, to })}`),
     pay: (id, payment) => http(`/invoices/${id}/payments`, { method: 'POST', body: payment }),
     voidInvoice: (id, reason) => http(`/invoices/${id}/void`, { method: 'POST', body: { reason } }),
   }

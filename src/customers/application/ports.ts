@@ -1,16 +1,19 @@
-import type { CustomerDetail, CustomerStatus, CustomerSummary, Plan, Site, Station, StationStatus, StationType } from '../domain/customers'
+import type { CustomerDetail, CustomerKind, CustomerStatus, CustomerSummary, Plan, Site, Station, StationStatus, StationType } from '../domain/customers'
 
 export interface NewCustomerInput {
+  kind: CustomerKind
   nit: string
+  chargesVat: boolean
   legalName: string
   city: string
   sector: string
   sites: { name: string; address: string; city?: string; propertyType?: string }[]
   contact: { fullName: string; role: string; email: string; phone: string }
-  planCode: string
-  monthlyFeeCop: number
-  startsOn: string
-  endsOn: string
+  /** opcionales: solo clientes con contrato fijo */
+  planCode?: string
+  monthlyFeeCop?: number
+  startsOn?: string
+  endsOn?: string
 }
 
 /** Puerto de salida del modulo customers (lo implementa adapter/out con HTTP). */
@@ -18,7 +21,7 @@ export interface CustomersGateway {
   search(filter: { q?: string; status?: CustomerStatus | ''; city?: string }): Promise<CustomerSummary[]>
   detail(id: string): Promise<CustomerDetail>
   create(input: NewCustomerInput): Promise<string>
-  update(id: string, data: { legalName: string; city: string; sector: string }): Promise<void>
+  update(id: string, data: { legalName: string; city: string; sector: string; chargesVat: boolean }): Promise<void>
   deactivate(id: string): Promise<void>
   addSite(customerId: string, site: { name: string; address: string; city?: string; propertyType?: string }): Promise<Site>
   plans(): Promise<Plan[]>
