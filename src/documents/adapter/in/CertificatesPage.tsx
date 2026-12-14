@@ -59,7 +59,7 @@ export function CertificatesPage({ gateway, customers, operations }: {
       <div className="page-head">
         <div>
           <h1>Reportes y certificados</h1>
-          <p>{certs.data?.length ?? 0} certificados · {valid} vigentes · {soon} vencen en 30 días o menos. Se emiten solos al finalizar cada orden (RN-DOC-01).</p>
+          <p>{certs.data?.length ?? 0} certificados · {valid} vigentes · {soon} vencen en 30 días o menos. Se emiten solos al finalizar cada orden.</p>
         </div>
       </div>
       <Notice msg={certs.error ? { ok: false, text: certs.error } : msg} />

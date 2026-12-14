@@ -39,7 +39,7 @@ export function CustomersPage({ gateway }: { gateway: CustomersGateway }) {
           </thead>
           <tbody>
             {loading && <tr><td colSpan={6} className="muted">Cargando…</td></tr>}
-            {!loading && data?.length === 0 && <tr><td colSpan={6} className="muted">No se encontraron clientes.</td></tr>}
+            {!loading && data?.length === 0 && <tr><td colSpan={6} className="muted">{q || status || city ? 'No se encontraron clientes con esa búsqueda.' : <>Aún no hay clientes. <Link to="/clientes/nuevo">Crea el primero</Link> con sus sedes; luego, en cada sede, agrega sus estaciones.</>}</td></tr>}
             {!loading && data?.map((c) => (
               <tr key={c.id}>
                 <td><Link to={`/clientes/${c.id}`}>{c.legalName}</Link></td>

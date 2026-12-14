@@ -128,8 +128,8 @@ export function NewOrderPage({ gateway, customers }: { gateway: OperationsGatewa
             <label key={p.id} className="row">
               <input type="checkbox" checked={p.id in doses}
                      onChange={(e) => { const next = { ...doses }; if (e.target.checked) next[p.id] = ''; else delete next[p.id]; setDoses(next) }} />
-              <span style={{ minWidth: 280 }}>{p.commercialName} <span className="muted">· {p.registryNumber} · stock {usableStock} {p.unit}</span>
-                {lowStock && <span className="chip chip--bad" style={{ marginLeft: 6 }}>Stock bajo</span>}</span>
+              <span style={{ minWidth: 280 }}>{p.commercialName} <span className="muted">· {p.registryNumber} · disponible {usableStock} {p.unit}</span>
+                {lowStock && <span className="chip chip--bad" style={{ marginLeft: 6 }}>Por agotarse</span>}</span>
               {p.id in doses && <input aria-label={`Dosis de ${p.commercialName}`} placeholder="Dosis (20 g / estación)"
                                        value={doses[p.id]} onChange={(e) => setDoses({ ...doses, [p.id]: e.target.value })} />}
             </label>

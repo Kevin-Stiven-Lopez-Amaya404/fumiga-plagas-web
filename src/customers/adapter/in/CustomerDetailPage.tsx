@@ -51,7 +51,7 @@ export function CustomerDetailPage({ gateway, renderHistory }: { gateway: Custom
         <div className="alert alert--error" role="alertdialog" aria-label="Confirmar desactivación">
           <p style={{ margin: '0 0 8px' }}>
             Al desactivar a <strong>{customer.legalName}</strong> no podrá recibir órdenes nuevas y sus órdenes
-            programadas se cancelarán o reasignarán (RN-CUS-03). ¿Continuar?
+            programadas se cancelarán o reasignarán. ¿Continuar?
           </p>
           <div className="row">
             <button className="btn btn--danger btn--sm" onClick={() => { setConfirming(false); void run(() => gateway.deactivate(id)) }}>Sí, desactivar</button>

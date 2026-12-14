@@ -23,21 +23,21 @@ export function TechniciansPage({ gateway }: { gateway: OperationsGateway }) {
   return (
     <>
       <div className="page-head">
-        <div><h1>Técnicos de campo</h1><p>Solo un técnico con CAP vigente puede recibir órdenes (RN-OPS-02).</p></div>
+        <div><h1>Técnicos de campo</h1><p>Solo un técnico con su carné de aplicador vigente puede recibir órdenes.</p></div>
         <button className="btn" onClick={() => { setShowForm(!showForm); setRenewing(null) }}>{showForm ? 'Cerrar' : '+ Nuevo técnico'}</button>
       </div>
       {(error || msg) && <p className={`alert ${msg?.ok ? 'alert--ok' : 'alert--error'}`} role="alert">{error ?? msg?.text}</p>}
 
       {showForm && <NewTechnicianForm onSubmit={(input) => run(() => gateway.registerTechnician(input), 'Técnico registrado')} />}
       {renewing && (
-        <LicenseForm title={`Renovar CAP de ${renewing.technician.fullName}`}
-                     onSubmit={(l) => run(() => gateway.renewLicense(renewing.technician.id, l), 'CAP renovado')}
+        <LicenseForm title={`Renovar carné de ${renewing.technician.fullName}`}
+                     onSubmit={(l) => run(() => gateway.renewLicense(renewing.technician.id, l), 'Carné renovado')}
                      onCancel={() => setRenewing(null)} />
       )}
 
       <div className="card">
         <table className="table">
-          <thead><tr><th>Código</th><th style={{ width: '24%' }}>Técnico</th><th>Zona</th><th>Capacidad</th><th>CAP</th><th>Vence</th><th></th></tr></thead>
+          <thead><tr><th>Código</th><th style={{ width: '24%' }}>Técnico</th><th>Zona</th><th>Capacidad</th><th>Carné</th><th>Vence</th><th></th></tr></thead>
           <tbody>
             {loading && <tr><td colSpan={7} className="muted">Cargando…</td></tr>}
             {data?.map((t) => {
@@ -51,7 +51,7 @@ export function TechniciansPage({ gateway }: { gateway: OperationsGateway }) {
                   <td>{t.technician.dailyCapacity} / día</td>
                   <td><span className={`chip ${badge.chip}`}>{badge.label}</span><br /><span className="muted">{t.license?.number}</span></td>
                   <td>{formatDate(t.license?.expiresOn)}{days !== null && days >= 0 && days <= 30 && <><br /><span className="muted">en {days} días</span></>}</td>
-                  <td><button className="btn btn--ghost btn--sm" onClick={() => { setRenewing(t); setShowForm(false) }}>Renovar CAP</button></td>
+                  <td><button className="btn btn--ghost btn--sm" onClick={() => { setRenewing(t); setShowForm(false) }}>Renovar carné</button></td>
                 </tr>
               )
             })}
@@ -97,7 +97,7 @@ function LicenseForm({ title, onSubmit, onCancel }: { title: string; onSubmit: (
       <h2>{title}</h2>
       <LicenseFields value={license} onChange={setLicense} />
       <div className="row" style={{ marginTop: 16 }}>
-        <button className="btn">Guardar CAP</button>
+        <button className="btn">Guardar carné</button>
         <button type="button" className="btn btn--ghost" onClick={onCancel}>Cancelar</button>
       </div>
     </form>
@@ -108,7 +108,7 @@ function LicenseFields({ value, onChange }: { value: LicenseInput; onChange: (l:
   const set = (k: keyof LicenseInput) => (e: { target: { value: string } }) => onChange({ ...value, [k]: e.target.value })
   return (
     <div className="grid2">
-      <Input id="l-number" label="Número de CAP *" required value={value.number} onChange={set('number')} />
+      <Input id="l-number" label="Número de carné *" required value={value.number} onChange={set('number')} />
       <Input id="l-issuer" label="Entidad emisora *" required value={value.issuer} onChange={set('issuer')} placeholder="Secretaría de Salud…" />
       <Input id="l-issued" label="Fecha de expedición *" type="date" required value={value.issuedOn} onChange={set('issuedOn')} />
       <Input id="l-expires" label="Fecha de vencimiento *" type="date" required value={value.expiresOn} onChange={set('expiresOn')} />

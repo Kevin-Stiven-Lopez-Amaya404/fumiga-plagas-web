@@ -56,7 +56,7 @@ export function StationsPage({ gateway }: { gateway: CustomersGateway }) {
       <div className="page-head">
         <div>
           <h1>Estaciones · {ctx.siteName ?? 'Sede'}</h1>
-          <p>{ctx.customer ?? ''} · {stations.length} estaciones · EC {counts.EC} · UV {counts.UV} · TP {counts.TP}</p>
+          <p>{ctx.customer ?? ''} · {stations.length} estaciones · {STATION_TYPE_LABEL.EC} {counts.EC} · {STATION_TYPE_LABEL.UV} {counts.UV} · {STATION_TYPE_LABEL.TP} {counts.TP}</p>
         </div>
         <button className="btn btn--ghost" disabled={!printable.length} onClick={() => setPrinting(true)}>Imprimir códigos QR</button>
       </div>
@@ -87,7 +87,7 @@ export function StationsPage({ gateway }: { gateway: CustomersGateway }) {
           <thead><tr><th>Código</th><th>Tipo</th><th>Zona</th><th style={{ width: '28%' }}>Ubicación</th><th>QR</th><th>Estado</th></tr></thead>
           <tbody>
             {loading && <tr><td colSpan={6} className="muted">Cargando…</td></tr>}
-            {!loading && stations.length === 0 && <tr><td colSpan={6} className="muted">Esta sede aún no tiene estaciones.</td></tr>}
+            {!loading && stations.length === 0 && <tr><td colSpan={6} className="muted">Esta sede aún no tiene estaciones. Agrégalas con el formulario de arriba; cada una sale con su código QR para imprimir y pegar en el sitio.</td></tr>}
             {stations.map((s, i) => (
               <Fragment key={s.id}>
               {(i === 0 || stations[i - 1].zone !== s.zone) && (

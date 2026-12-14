@@ -34,7 +34,7 @@ export function AlertsPage({ gateway, customers }: { gateway: OperationsGateway;
       <div className="page-head">
         <div>
           <h1>Alertas</h1>
-          <p>{open.length} abiertas · {high} de severidad alta · {overdue} fuera de plazo. Se crean solas al cerrar cada servicio (RN-OPS-08).</p>
+          <p>{open.length} abiertas · {high} urgentes · {overdue} fuera de plazo. Se crean solas al cerrar cada servicio.</p>
         </div>
         <button className="btn" onClick={() => setCreating(!creating)}>{creating ? 'Cerrar' : '+ Alerta manual'}</button>
       </div>
@@ -73,7 +73,7 @@ export function AlertsPage({ gateway, customers }: { gateway: OperationsGateway;
           <thead><tr><th style={{ width: '36%' }}>Alerta</th><th>Cliente y sede</th><th>Severidad</th><th>Plazo</th><th>Estado</th><th style={{ width: 230 }}>Acciones</th></tr></thead>
           <tbody>
             {alerts.loading && <tr><td colSpan={6} className="muted">Cargando…</td></tr>}
-            {!alerts.loading && all.length === 0 && <tr><td colSpan={6} className="muted">No hay alertas con estos filtros.</td></tr>}
+            {!alerts.loading && all.length === 0 && <tr><td colSpan={6} className="muted">No hay alertas con estos filtros. Aparecen solas cuando el técnico reporta un hallazgo, como un roedor o una estación dañada.</td></tr>}
             {all.map(({ alert: a, overdue: late }) => {
               const left = hoursLeft(a)
               return (

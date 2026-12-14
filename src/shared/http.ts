@@ -12,7 +12,8 @@ export class ApiError extends Error {
   readonly details: string[]
 
   constructor(status: number, body: ErrorEnvelope) {
-    super(body.details.length ? `${body.message}: ${body.details.join(', ')}` : body.message)
+    // los codigos de regla (RN-XXX-NN) son internos: no se muestran a quien usa la web
+    super((body.details.length ? `${body.message}: ${body.details.join(', ')}` : body.message).replace(/ ?\(RN-[A-Z]+-[\d/]+\)/g, ''))
     this.status = status
     this.code = body.code
     this.details = body.details

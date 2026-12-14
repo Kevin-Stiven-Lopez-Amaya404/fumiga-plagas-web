@@ -16,6 +16,31 @@ import './dashboard.css'
  * HU-ADM-015: tablero del dia y del mes. Compone tres servicios (operations, documents, billing): si uno falla,
  * su tarjeta lo dice y el resto se sigue viendo.
  */
+/** Guia para arrancar: se ve mientras no haya servicios programados en el mes. */
+export function FirstSteps({ operations }: { operations: OperationsGateway }) {
+  const products = useAsync(() => operations.products(), [operations])
+  const hasProducts = (products.data?.length ?? 0) > 0
+  const steps: [string, string, string, boolean][] = [
+    ['/productos', 'Carga tus productos', 'Con su registro y su lote. El técnico solo puede aplicar lo que esté aquí.', hasProducts],
+    ['/clientes', 'Crea tus clientes y sus sedes', 'En cada sede agrega sus estaciones e imprime los códigos QR.', false],
+    ['/tecnicos', 'Revisa tus técnicos', 'Cada uno necesita su carné de aplicador vigente.', false],
+    ['/ordenes/nueva', 'Programa el primer servicio', 'Elige cliente, sede, fecha y técnico. El valor lo pones en la orden.', false],
+  ]
+  return (
+    <div className="card">
+      <h2>Primeros pasos</h2>
+      <ol>
+        {steps.map(([to, title, hint, done]) => (
+          <li key={to} style={{ marginBottom: 8 }}>
+            <Link to={to}><strong>{title}</strong></Link>{done && <span className="chip chip--ok" style={{ marginLeft: 6 }}>Listo</span>}
+            <br /><span className="muted">{hint}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
 export function DashboardPage({ operations, documents, billing }: {
   operations: OperationsGateway; documents: DocumentsGateway; billing: BillingGateway
 }) {
@@ -36,9 +61,10 @@ export function DashboardPage({ operations, documents, billing }: {
   return (
     <>
       <div className="page-head">
-        <div><h1>Dashboard</h1><p>{formatDate(today)} · resumen del día y de {monthLabel(month)}.</p></div>
+        <div><h1>Inicio</h1><p>{formatDate(today)} · resumen del día y de {monthLabel(month)}.</p></div>
       </div>
-      {ops.error && <p className="alert alert--error" role="alert">Operación: {ops.error}</p>}
+      {ops.error && <p className="alert alert--error" role="alert">No se pudo cargar el resumen: {ops.error}</p>}
+      {d && d.monthScheduled === 0 && <FirstSteps operations={operations} />}
 
       <section className="dash-tiles" aria-label="Indicadores">
         <Tile label="Servicios de hoy" value={d ? `${s.FINALIZED ?? 0} / ${todayTotal}` : '…'} hint="finalizados / programados" to="/agenda" />
@@ -46,9 +72,9 @@ export function DashboardPage({ operations, documents, billing }: {
         <Tile label="Alertas abiertas" value={d ? openAlerts : '…'} hint={d ? `${d.openAlertsBySeverity.HIGH} alta(s) · ${d.overdueAlerts} fuera de plazo` : ''}
           to="/alertas" tone={d?.overdueAlerts || d?.openAlertsBySeverity.HIGH ? 'bad' : undefined} />
         <Tile label="Servicios del mes" value={d ? `${d.monthFinalized} / ${d.monthScheduled}` : '…'} hint="finalizados / programados" to="/ordenes" />
-        <Tile label="Certificados del mes" value={certs.error ? '—' : certs.data?.length ?? '…'} hint={certs.error ? 'documents no responde' : 'emitidos'} to="/certificados" />
+        <Tile label="Certificados del mes" value={certs.error ? '—' : certs.data?.length ?? '…'} hint={certs.error ? 'no se pudo cargar' : 'emitidos'} to="/certificados" />
         <Tile label="Por cobrar del mes" value={invoices.error ? '—' : money ? formatCop(money.pending) : '…'}
-          hint={invoices.error ? 'billing no responde' : money ? `vencido ${formatCop(money.overdue)}` : ''} to="/facturacion" tone={money?.overdue ? 'bad' : undefined} />
+          hint={invoices.error ? 'no se pudo cargar' : money ? `vencido ${formatCop(money.overdue)}` : ''} to="/facturacion" tone={money?.overdue ? 'bad' : undefined} />
       </section>
 
       <OnRoute operations={operations} />
@@ -71,10 +97,10 @@ export function DashboardPage({ operations, documents, billing }: {
           <h2>Requiere atención</h2>
           <ul className="dash-list">
             {d?.licenses.map((l) => (
-              <li key={l.code}><span className={`chip ${l.expired ? 'chip--bad' : 'chip--warn'}`}>{l.expired ? 'CAP vencido' : 'CAP por vencer'}</span>{' '}
+              <li key={l.code}><span className={`chip ${l.expired ? 'chip--bad' : 'chip--warn'}`}>{l.expired ? 'Carné vencido' : 'Carné por vencer'}</span>{' '}
                 {l.fullName} · {formatDate(l.expiresOn)} <Link to="/tecnicos">Renovar</Link></li>
             ))}
-            {d && d.lowStockProducts > 0 && <li><span className="chip chip--bad">Stock bajo</span> {d.lowStockProducts} producto(s) por debajo del mínimo <Link to="/productos">Ver</Link></li>}
+            {d && d.lowStockProducts > 0 && <li><span className="chip chip--bad">Por agotarse</span> {d.lowStockProducts} producto(s) por debajo del mínimo <Link to="/productos">Ver</Link></li>}
             {d && d.overdueAlerts > 0 && <li><span className="chip chip--bad">Alertas</span> {d.overdueAlerts} fuera de plazo <Link to="/alertas">Atender</Link></li>}
             {expiring.data?.map((c) => (
               <li key={c.id}><span className="chip chip--warn">Certificado por vencer</span> {c.customerName} · {c.siteName} · vence {formatDate(c.validUntil)} <Link to="/certificados">Ver</Link></li>
