@@ -13,10 +13,10 @@ export interface ProductSummary { product: Product; lots: ProductLot[]; usableSt
 /** RN-OPS-02: sin CAP o con CAP vencido el tecnico no puede recibir ordenes. */
 export function licenseBadge(status: LicenseStatus | null): { label: string; chip: string; canWork: boolean } {
   switch (status) {
-    case 'VALID': return { label: 'CAP vigente', chip: 'chip--ok', canWork: true }
-    case 'EXPIRING': return { label: 'CAP por vencer', chip: 'chip--warn', canWork: true }
-    case 'EXPIRED': return { label: 'CAP vencido', chip: 'chip--bad', canWork: false }
-    default: return { label: 'Sin CAP', chip: 'chip--bad', canWork: false }
+    case 'VALID': return { label: 'Carné vigente', chip: 'chip--ok', canWork: true }
+    case 'EXPIRING': return { label: 'Carné por vencer', chip: 'chip--warn', canWork: true }
+    case 'EXPIRED': return { label: 'Carné vencido', chip: 'chip--bad', canWork: false }
+    default: return { label: 'Sin carné', chip: 'chip--bad', canWork: false }
   }
 }
 

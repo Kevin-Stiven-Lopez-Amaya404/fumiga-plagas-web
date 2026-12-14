@@ -6,9 +6,9 @@ import { daysUntil } from '../../domain/operations'
 import { hhmm, ORDER_STATUS } from '../../domain/orders'
 
 const LICENSE = {
-  VALID: { label: 'CAP vigente', chip: 'chip--ok' },
-  EXPIRING: { label: 'CAP por vencer', chip: 'chip--warn' },
-  EXPIRED: { label: 'CAP vencido', chip: 'chip--bad' },
+  VALID: { label: 'Carné vigente', chip: 'chip--ok' },
+  EXPIRING: { label: 'Carné por vencer', chip: 'chip--warn' },
+  EXPIRED: { label: 'Carné vencido', chip: 'chip--bad' },
 } as const
 
 /** Detalle del tecnico (diseno: "Detalle de técnico"): carne, carga de las proximas 2 semanas y servicios de los ultimos 30 dias. */
@@ -43,9 +43,9 @@ export function TechnicianDetailPage({ gateway }: { gateway: OperationsGateway }
       <div className="grid3">
         <div className="card">
           <span className="muted">Carné de aplicador (CAP)</span>
-          {lic ? <h2 style={{ margin: '6px 0' }}><span className={`chip ${lic.chip}`}>{lic.label}</span></h2> : <h2><span className="chip chip--bad">Sin CAP</span></h2>}
+          {lic ? <h2 style={{ margin: '6px 0' }}><span className={`chip ${lic.chip}`}>{lic.label}</span></h2> : <h2><span className="chip chip--bad">Sin carné</span></h2>}
           {t.license && <p className="muted" style={{ margin: 0 }}>N.º {t.license.number} · {t.license.issuer}<br />Vence {formatDate(t.license.expiresOn)}{days !== null && days >= 0 ? ` (en ${days} días)` : ''}</p>}
-          {t.licenseStatus !== 'VALID' && <p className="muted">Sin CAP vigente no se le pueden asignar órdenes (RN-OPS-02). <Link to="/tecnicos">Renovar</Link></p>}
+          {t.licenseStatus !== 'VALID' && <p className="muted">Sin carné vigente no se le pueden asignar órdenes. <Link to="/tecnicos">Renovar</Link></p>}
         </div>
         <div className="card"><span className="muted">Próximos 14 días</span><h2 style={{ margin: '6px 0' }}>{upcoming.length} servicio(s)</h2></div>
         <div className="card"><span className="muted">Últimos 30 días</span><h2 style={{ margin: '6px 0' }}>{done.length} finalizado(s)</h2></div>
@@ -54,7 +54,7 @@ export function TechnicianDetailPage({ gateway }: { gateway: OperationsGateway }
       <div className="card">
         <h2>Agenda próxima</h2>
         <table className="table">
-          <thead><tr><th>Fecha y franja</th><th>Orden</th><th>Cliente y sede</th><th>Estado</th></tr></thead>
+          <thead><tr><th>Fecha y hora</th><th>Orden</th><th>Cliente y sede</th><th>Estado</th></tr></thead>
           <tbody>
             {upcoming.length === 0 && <tr><td colSpan={4} className="muted">Sin servicios asignados. <Link to="/agenda">Asignar en la agenda</Link></td></tr>}
             {upcoming.map((o) => (

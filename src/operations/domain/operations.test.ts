@@ -4,9 +4,9 @@ import { daysUntil, licenseBadge } from './operations'
 describe('dominio operations', () => {
   it('RN-OPS-02: sin CAP o con CAP vencido no puede trabajar', () => {
     expect(licenseBadge('VALID').canWork).toBe(true)
-    expect(licenseBadge('EXPIRING')).toMatchObject({ canWork: true, label: 'CAP por vencer' })
+    expect(licenseBadge('EXPIRING')).toMatchObject({ canWork: true, label: 'Carné por vencer' })
     expect(licenseBadge('EXPIRED').canWork).toBe(false)
-    expect(licenseBadge(null).label).toBe('Sin CAP')
+    expect(licenseBadge(null).label).toBe('Sin carné')
   })
 
   it('calcula días hasta una fecha', () => {

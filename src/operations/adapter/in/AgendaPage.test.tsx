@@ -44,6 +44,6 @@ describe('AgendaPage (HU-ADM-010)', () => {
     fireEvent.dragStart(await screen.findByText('OS-2026-128'))
     const cell = await screen.findByTestId(`cell-TEC-402-${days[1]}`)
     fireEvent.drop(cell)
-    expect(await screen.findByRole('alert')).toHaveTextContent('RN-OPS-03')
+    expect(await screen.findByRole('alert')).toHaveTextContent('ya tiene la orden OS-2026-125')
   })
 })

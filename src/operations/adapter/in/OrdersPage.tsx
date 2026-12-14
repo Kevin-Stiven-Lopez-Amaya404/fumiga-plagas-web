@@ -44,7 +44,7 @@ export function OrdersPage({ gateway }: { gateway: OperationsGateway }) {
           <thead><tr><th>Orden</th><th>Fecha</th><th style={{ width: '28%' }}>Cliente · sede</th><th>Servicio</th><th>Técnico</th><th>Estado</th></tr></thead>
           <tbody>
             {loading && <tr><td colSpan={6} className="muted">Cargando…</td></tr>}
-            {!loading && data?.length === 0 && <tr><td colSpan={6} className="muted">No hay órdenes con estos filtros.</td></tr>}
+            {!loading && data?.length === 0 && <tr><td colSpan={6} className="muted">No hay órdenes con estos filtros. Para programar un servicio usa «+ Nueva orden».</td></tr>}
             {!loading && data?.map((o) => (
               <tr key={o.id}>
                 <td><Link to={`/ordenes/${o.id}`}>{o.code}</Link></td>

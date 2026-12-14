@@ -22,7 +22,7 @@ export function ProductsPage({ gateway }: { gateway: OperationsGateway }) {
   return (
     <>
       <div className="page-head">
-        <div><h1>Productos e inventario</h1><p>{data?.length ?? 0} productos · {low} con stock bajo · los lotes vencidos no cuentan como stock (RN-OPS-07)</p></div>
+        <div><h1>Productos e inventario</h1><p>{data?.length ?? 0} productos · {low} por agotarse · los lotes vencidos no cuentan como disponibles</p></div>
         <button className="btn" onClick={() => setShowForm(!showForm)}>{showForm ? 'Cerrar' : '+ Nuevo producto'}</button>
       </div>
       {(error || msg) && <p className={`alert ${msg?.ok ? 'alert--ok' : 'alert--error'}`} role="alert">{error ?? msg?.text}</p>}
@@ -31,9 +31,10 @@ export function ProductsPage({ gateway }: { gateway: OperationsGateway }) {
 
       <div className="card">
         <table className="table">
-          <thead><tr><th style={{ width: '28%' }}>Producto</th><th>Registro</th><th>Stock utilizable</th><th>Mínimo</th><th>Próx. vencimiento</th><th>Estado</th><th></th></tr></thead>
+          <thead><tr><th style={{ width: '28%' }}>Producto</th><th>Registro</th><th>Disponible</th><th>Mínimo</th><th>Próx. vencimiento</th><th>Estado</th><th></th></tr></thead>
           <tbody>
             {loading && <tr><td colSpan={7} className="muted">Cargando…</td></tr>}
+            {!loading && data?.length === 0 && <tr><td colSpan={7} className="muted">Aún no hay productos. Agrega el primero con «+ Nuevo producto» y luego su lote con «+ Lote»: el técnico solo puede registrar los productos que estén aquí.</td></tr>}
             {data?.map(({ product: p, lots, usableStock, lowStock, nextExpiry }) => {
               const soon = nextExpiry !== null && daysUntil(nextExpiry) <= 60
               return (
@@ -44,7 +45,7 @@ export function ProductsPage({ gateway }: { gateway: OperationsGateway }) {
                     <td>{usableStock} {p.unit}<br /><span className="muted">{lots.length} lote(s)</span></td>
                     <td>{p.minStock} {p.unit}</td>
                     <td>{formatDate(nextExpiry)}{soon && <><br /><span className="chip chip--warn">Por vencer</span></>}</td>
-                    <td><span className={`chip ${lowStock ? 'chip--bad' : 'chip--ok'}`}>{lowStock ? 'Stock bajo' : 'Óptimo'}</span></td>
+                    <td><span className={`chip ${lowStock ? 'chip--bad' : 'chip--ok'}`}>{lowStock ? 'Por agotarse' : 'Suficiente'}</span></td>
                     <td><button className="btn btn--ghost btn--sm" onClick={() => setLotFor(lotFor === p.id ? null : p.id)}>+ Lote</button></td>
                   </tr>
                   {lotFor === p.id && (
@@ -74,7 +75,7 @@ function ProductForm({ onSubmit }: { onSubmit: (p: Parameters<OperationsGateway[
         <Input id="p-cat" label="Categoría" value={f.category} onChange={set('category')} placeholder="Rodenticida, insecticida…" />
         <div className="field"><label htmlFor="p-unit">Unidad *</label>
           <select id="p-unit" value={f.unit} onChange={set('unit')}><option>L</option><option>kg</option><option>und</option></select></div>
-        <Input id="p-min" label="Stock mínimo *" type="number" min="0" step="0.1" required value={f.minStock} onChange={set('minStock')} />
+        <Input id="p-min" label="Cantidad mínima (avisa al bajar de aquí) *" type="number" min="0" step="0.1" required value={f.minStock} onChange={set('minStock')} />
       </div>
       <button className="btn" style={{ marginTop: 16 }}>Registrar producto</button>
     </form>

@@ -20,7 +20,7 @@ export function BillingPage({ gateway }: { gateway: BillingGateway }) {
       <div className="page-head">
         <div>
           <h1>Facturación</h1>
-          <p>Cada servicio finalizado con valor genera su cuenta de cobro. No reemplaza la factura electrónica DIAN (RN-BIL-03).</p>
+          <p>Cada servicio finalizado con valor genera su cuenta de cobro. No reemplaza la factura electrónica DIAN.</p>
         </div>
         <div className="row" role="tablist">
           <button role="tab" aria-selected={tab === 'invoices'} className={tab === 'invoices' ? 'btn' : 'btn btn--ghost'} onClick={() => setTab('invoices')}>Cuentas de cobro</button>

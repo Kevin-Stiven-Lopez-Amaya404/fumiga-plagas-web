@@ -17,8 +17,8 @@ describe('TechniciansPage (HU-ADM-006)', () => {
     render(<MemoryRouter><TechniciansPage gateway={gateway as unknown as OperationsGateway} /></MemoryRouter>)
 
     const carlos = (await screen.findByText('Carlos Perez')).closest('tr')!
-    expect(within(carlos).getByText('CAP por vencer')).toBeInTheDocument()
-    expect(within(screen.getByText('Roberto Mendoza').closest('tr')!).getByText('CAP vigente')).toBeInTheDocument()
-    expect(within(screen.getByText('Sin Carne').closest('tr')!).getByText('Sin CAP')).toBeInTheDocument()
+    expect(within(carlos).getByText('Carné por vencer')).toBeInTheDocument()
+    expect(within(screen.getByText('Roberto Mendoza').closest('tr')!).getByText('Carné vigente')).toBeInTheDocument()
+    expect(within(screen.getByText('Sin Carne').closest('tr')!).getByText('Sin carné')).toBeInTheDocument()
   })
 })

@@ -37,7 +37,7 @@ export function SettingsPage({ gateway }: { gateway: DocumentsGateway }) {
             <Input id="s-email" label="Correo" type="email" value={form.email ?? ''} onChange={set('email')} />
           </div>
           <h2 style={{ marginTop: 20 }}>Responsable técnico</h2>
-          <p className="muted">Aparece como firmante en cada certificado. Los certificados ya emitidos no cambian (RN-DOC-02).</p>
+          <p className="muted">Aparece como firmante en cada certificado. Los certificados ya emitidos no cambian.</p>
           <div className="grid2">
             <Input id="s-lead" label="Nombre *" required value={form.technicalLeadName} onChange={set('technicalLeadName')} />
             <Input id="s-lead-license" label="Matrícula o tarjeta profesional *" required value={form.technicalLeadLicense} onChange={set('technicalLeadLicense')} />

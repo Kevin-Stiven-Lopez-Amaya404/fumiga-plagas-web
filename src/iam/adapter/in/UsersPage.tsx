@@ -201,7 +201,7 @@ function NewUserForm({ customers, clients, technicians, onSubmit }: {
       </div>
       {f.role === 'CUSTOMER' && detail.data && (
         <fieldset style={{ border: 0, padding: 0, marginTop: 12 }}>
-          <legend className="muted">Sedes que puede ver (RN-IAM-02)</legend>
+          <legend className="muted">Sedes que puede ver</legend>
           <div className="row">
             {detail.data.sites.map(({ site }) => (
               <label key={site.id} className="row" style={{ gap: 6 }}>
