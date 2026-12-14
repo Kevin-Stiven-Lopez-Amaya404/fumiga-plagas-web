@@ -1,6 +1,5 @@
 import { useState, type FormEvent, type InputHTMLAttributes } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { formatCop } from '../../../shared/format'
 import { useAsync } from '../../../shared/useAsync'
 import type { CustomersGateway } from '../../application/ports'
 import { FREQUENCY_LABEL, normalizeDocument, type CustomerKind } from '../../domain/customers'
@@ -22,7 +21,7 @@ export function NewCustomerPage({ gateway }: { gateway: CustomersGateway }) {
   const [f, setF] = useState({
     nit: '', legalName: '', city: '', sector: '',
     contactName: '', contactRole: '', contactEmail: '', contactPhone: '',
-    planCode: '', monthlyFee: '', startsOn: '', endsOn: '',
+    planCode: '', startsOn: '', endsOn: '',
   })
   const [sites, setSites] = useState<SiteForm[]>([{ name: '', address: '', propertyType: '' }])
   const [error, setError] = useState<string | null>(null)
@@ -30,7 +29,6 @@ export function NewCustomerPage({ gateway }: { gateway: CustomersGateway }) {
 
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
   const setSite = (i: number, k: keyof SiteForm, v: string) => setSites(sites.map((s, j) => (j === i ? { ...s, [k]: v } : s)))
-  const selectedPlan = plans.data?.find((p) => p.code === f.planCode)
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -45,7 +43,7 @@ export function NewCustomerPage({ gateway }: { gateway: CustomersGateway }) {
         sites: sites.map((s) => ({ name: s.name, address: s.address, propertyType: s.propertyType || undefined })),
         // persona: el contacto es ella misma si no se escribio otro nombre
         contact: { fullName: f.contactName || f.legalName, role: f.contactRole, email: f.contactEmail, phone: f.contactPhone },
-        ...(hasContract ? { planCode: f.planCode, monthlyFeeCop: Number(f.monthlyFee), startsOn: f.startsOn, endsOn: f.endsOn } : {}),
+        ...(hasContract ? { planCode: f.planCode, startsOn: f.startsOn, endsOn: f.endsOn } : {}),
       })
       navigate(`/clientes/${id}`)
     } catch (err) {
@@ -135,9 +133,8 @@ export function NewCustomerPage({ gateway }: { gateway: CustomersGateway }) {
                 <option key={p.code} value={p.code}>{p.name} · {FREQUENCY_LABEL[p.frequency]} · certificado {p.certificateValidityDays} días</option>
               ))}
             </select>
-            {selectedPlan && <small className="muted">Referencia por sede: {formatCop(selectedPlan.baseFeeCop)} / mes</small>}
           </div>
-          <Field label="Cuota mensual de referencia (COP)" type="number" min="1" required value={f.monthlyFee} onChange={set('monthlyFee')} />
+          <p className="muted">El contrato fija la frecuencia de visitas y las fechas. El valor de cada servicio lo pones en su orden.</p>
           <Field label="Inicio del contrato" type="date" required value={f.startsOn} onChange={set('startsOn')} />
           <Field label="Fin del contrato" type="date" required value={f.endsOn} onChange={set('endsOn')} />
         </div>}

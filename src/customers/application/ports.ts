@@ -11,7 +11,6 @@ export interface NewCustomerInput {
   contact: { fullName: string; role: string; email: string; phone: string }
   /** opcionales: solo clientes con contrato fijo */
   planCode?: string
-  monthlyFeeCop?: number
   startsOn?: string
   endsOn?: string
 }

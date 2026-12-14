@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { formatCop, formatDate } from '../../../shared/format'
+import { formatDate } from '../../../shared/format'
 import { useAsync } from '../../../shared/useAsync'
 import type { CustomersGateway } from '../../application/ports'
 import { FREQUENCY_LABEL } from '../../domain/customers'
@@ -83,7 +83,6 @@ export function CustomerDetailPage({ gateway, renderHistory }: { gateway: Custom
             <>
               <p style={{ margin: 0 }}><strong>{plan.name}</strong> · visitas {FREQUENCY_LABEL[plan.frequency].toLowerCase()}</p>
               <p className="muted">Certificado con vigencia de {plan.certificateValidityDays} días</p>
-              <p>Cuota mensual: <strong>{formatCop(contract.monthlyFeeCop)}</strong></p>
               <p className="muted">Vigencia: {formatDate(contract.startsOn)} – {formatDate(contract.endsOn)}</p>
             </>
           ) : <p className="muted">Sin contrato fijo.</p>}
